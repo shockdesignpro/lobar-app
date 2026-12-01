@@ -22,7 +22,8 @@ declare
   v_open    jsonb;
   v_item    jsonb;
   v_result  jsonb;
-  v_incomplete boolean := coalesce((p->>'incomplete')::boolean, false);
+  -- Tugallanmagan = mahsulot/xizmat umuman kiritilmagan (bo'lsa — oddiy buyurtma)
+  v_incomplete boolean := coalesce((p->>'incomplete')::boolean, false) and jsonb_array_length(coalesce(p->'items', '[]'::jsonb)) = 0;
 begin
   if not public.has_perm('orders.edit') then
     raise exception 'Buyurtma kiritishga ruxsatingiz yo''q';

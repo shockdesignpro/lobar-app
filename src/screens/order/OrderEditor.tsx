@@ -105,7 +105,8 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
   const saveLater = async () => {
     if (saving) return;
     const p1 = validateCustomer(draft); if (p1) { goStep(1); return; }
-    const complete = !validateServices(draft, catalog);
+    // Qizil "Tugallanmagan" — faqat mahsulot/xizmat umuman kiritilmagan bo'lsa
+    const complete = draft.rows.length > 0;
     setSaving(true);
     try {
       await saveDraftToServer(draft, catalog, findOrder(draft.orderId), { incomplete: !complete });
