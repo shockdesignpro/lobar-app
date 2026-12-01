@@ -26,12 +26,13 @@ export function OrderDetail({ o, access }: { o: OrderListItem; access: Access })
   useEffect(() => { loadOrderDraft(o, full).then(setDraft).catch((e) => setErr(e.message)); }, [o.id, full]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View style={{ gap: 10 }}>
+      {/* Birinchi — buyurtma holati, keyin xonalar ro'yxati (yopiq holda) */}
+      <StatusPanel o={o} access={access} />
       {err ? <Text style={{ color: '#d94040', fontSize: 13 }}>{err}</Text> : !draft ? <Loading /> : <RoomsDetails draft={draft} showMoney={can(access, 'prices.view')} />}
       <PhotoGallery paths={o.photos} captions={o.photo_captions}
         local={Object.fromEntries((draft?.photos ?? []).filter((p) => p.path && p.uri).map((p) => [p.path as string, p.uri]))} />
       {can(access, 'payments.view') && <PaymentBox o={o} access={access} />}
       {can(access, 'reports.view') && <OrderProfitBox orderId={o.id} />}
-      <StatusPanel o={o} access={access} />
     </View>
   );
 }
@@ -45,7 +46,7 @@ function RoomsDetails({ draft, showMoney }: { draft: Draft; showMoney: boolean }
     <>
       {groups.map((g, gi) => {
         const key = g.room?.id ?? 'other';
-        const isOpen = open[key] ?? true;
+        const isOpen = !!open[key];
         return (
           <Card key={key} padded={false}>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: isOpen }} onPress={() => setOpen({ ...open, [key]: !isOpen })}

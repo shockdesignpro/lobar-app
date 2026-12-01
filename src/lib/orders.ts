@@ -35,6 +35,8 @@ export type OrderListItem = {
   photos: string[]; photo_captions: string[];
   /** internet qaytishini kutayotgan o'zgarishi bor */
   pending?: boolean;
+  /** Tugallanmagan: faqat mijoz ma'lumoti saqlangan, mahsulotlar keyin kiritiladi */
+  incomplete?: boolean;
 };
 
 export const orderNumber = (o: { order_no: number | null }) => (o.order_no ? String(o.order_no).padStart(4, '0') : '—');
@@ -77,7 +79,7 @@ export function createdFrom(f: 'all' | 'today' | 'week' | 'month'): number | nul
 
 type DbOrder = {
   id: string; order_no: number | null; order_year: number | null; created_at: string; ready_date: string | null; total: number | string;
-  photos: string[] | null; photo_captions: string[] | null;
+  photos: string[] | null; photo_captions: string[] | null; incomplete?: boolean | null;
   client_name: string | null; client_phone: string | null; client_address: string | null;
   clients: { name: string; phone: string | null; address: string | null } | null;
   payments: { id: string; amount: number | string; paid_at: string; cancelled_at: string | null; deleted_at: string | null }[];
@@ -144,9 +146,11 @@ const cacheName = (full: boolean) => (full ? 'orders.all' : 'orders.work');
 
 async function fetchOrders(full: boolean): Promise<OrderListItem[]> {
   if (full) {
-    const { data, error: e } = await supabase.from('orders')
-      .select('id, order_no, order_year, created_at, ready_date, total, photos, photo_captions, client_name, client_phone, client_address, clients(name, phone, address), payments(id, amount, paid_at, cancelled_at, deleted_at), order_steps(step_key, done, deleted_at), order_assignees(staff_id, task, deleted_at)')
-      .is('deleted_at', null).order('created_at', { ascending: false });
+    const cols = 'id, order_no, order_year, created_at, ready_date, total, photos, photo_captions, client_name, client_phone, client_address, clients(name, phone, address), payments(id, amount, paid_at, cancelled_at, deleted_at), order_steps(step_key, done, deleted_at), order_assignees(staff_id, task, deleted_at)';
+    const q = (c: string) => supabase.from('orders').select(c).is('deleted_at', null).order('created_at', { ascending: false });
+    let { data, error: e } = await q(`${cols}, incomplete`);
+    // 0018 SQL hali ishga tushirilmagan bo'lsa — "incomplete" ustunisiz
+    if (e && /incomplete/.test(e.message)) ({ data, error: e } = await q(cols));
     if (e) throw e;
     return ((data ?? []) as unknown as DbOrder[]).map((o) => ({
       id: o.id, order_no: o.order_no, order_year: o.order_year, created_at: o.created_at, ready_date: o.ready_date, total: Number(o.total),
@@ -154,7 +158,7 @@ async function fetchOrders(full: boolean): Promise<OrderListItem[]> {
       payments: o.payments.filter((p) => !p.cancelled_at && !p.deleted_at).map((p) => ({ id: p.id, amount: Number(p.amount), paid_at: p.paid_at })).sort((a, b) => a.paid_at.localeCompare(b.paid_at)),
       steps: Object.fromEntries(o.order_steps.filter((s) => !s.deleted_at).map((s) => [s.step_key, s.done])),
       assignees: o.order_assignees.filter((a) => !a.deleted_at).map((a) => ({ staff_id: a.staff_id, task: a.task })),
-      photos: o.photos ?? [], photo_captions: o.photo_captions ?? [],
+      photos: o.photos ?? [], photo_captions: o.photo_captions ?? [], incomplete: !!o.incomplete,
     }));
   }
   // Tikuvchi va usta: faqat biriktirilgan buyurtmalar, narxsiz

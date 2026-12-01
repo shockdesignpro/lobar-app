@@ -67,7 +67,7 @@ export type SaveResult = { id: string; order_year: number | null; order_no: numb
  * buyurtma navbatga tushadi va ro'yxatda darhol ko'rinadi; internet qaytganda serverga yuboriladi.
  * Yangi andoza rasmlari avval Storage'ga yuklanadi, keyin buyurtma yoziladi.
  */
-export async function saveDraftToServer(d: Draft, catalog: CatalogItem[], existing?: OrderListItem | null): Promise<SaveResult> {
+export async function saveDraftToServer(d: Draft, catalog: CatalogItem[], existing?: OrderListItem | null, opts: { incomplete?: boolean } = {}): Promise<SaveResult> {
   const orderId = d.orderId ?? newId();
   const photos = d.photos ?? [];
   const uploads: { path: string; data: string }[] = [];
@@ -79,6 +79,7 @@ export async function saveDraftToServer(d: Draft, catalog: CatalogItem[], existi
   });
   const payload = {
     order_id: orderId,
+    incomplete: !!opts.incomplete,
     client: { name: d.client.name.trim(), phone: d.client.phone, address: d.client.address.trim() },
     ready_date: d.client.readyDate || null,
     photos: paths,
@@ -102,7 +103,7 @@ export async function saveDraftToServer(d: Draft, catalog: CatalogItem[], existi
     created_at: existing?.created_at ?? new Date().toISOString(), ready_date: payload.ready_date, total,
     client_name: payload.client.name, client_phone: payload.client.phone, client_address: payload.client.address || null,
     payments: existing?.payments ?? [], steps: existing?.steps ?? {}, assignees: existing?.assignees ?? [],
-    photos: paths, photo_captions: payload.photo_captions,
+    photos: paths, photo_captions: payload.photo_captions, incomplete: !!opts.incomplete,
   };
   const saved: Draft = { ...d, orderId, photos: photos.map((p, i) => ({ ...p, path: paths[i] })), step: 1 };
   const r = await perform({ kind: 'save_order', payload, uploads, item, draft: saved }, `${payload.client.name}: buyurtma`);

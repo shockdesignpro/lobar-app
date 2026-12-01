@@ -116,7 +116,7 @@ export function OrdersScreen({ access, onEdit, focusId, setFocusId, preset }: {
           <Icon name="back" color={t.teal} size={16} />
           <Text style={{ color: t.teal, fontWeight: '700', fontSize: 14 }}>Orqaga</Text>
         </Pressable>
-        <Card style={{ gap: 12 }}>
+        <Card style={{ gap: 12, ...(focused.incomplete ? { backgroundColor: t.redLight, borderColor: t.red } : {}) }}>
           <OrderHead o={focused} actions={actions(focused)} showMoney={money} />
           <OrderDetail o={focused} access={access} />
         </Card>
@@ -188,7 +188,7 @@ export function OrdersScreen({ access, onEdit, focusId, setFocusId, preset }: {
           {items.length ? 'Bu raqam yoki ism bo‘yicha buyurtma topilmadi.' : full ? 'Hali buyurtmalar yo‘q.' : 'Sizga hali buyurtma biriktirilmagan.'}
         </Text></Card>
       ) : list.map((o) => (
-        <Card key={o.id}>
+        <Card key={o.id} style={o.incomplete ? { backgroundColor: t.redLight, borderColor: t.red } : undefined}>
           <OrderHead o={o} onOpen={() => setFocusId(o.id)} actions={actions(o)} showMoney={money} />
         </Card>
       ))}

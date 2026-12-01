@@ -100,6 +100,23 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
     } finally { setReceiptBusy(false); }
   };
 
+  // Yuqoridagi "Saqlash" belgisi: chek tayyorlamasdan saqlaydi. Mahsulotlar hali kiritilmagan bo'lsa —
+  // buyurtma "Tugallanmagan" bo'lib saqlanadi; keyin Buyurtmalardan ochib, to'ldirib saqlanadi.
+  const saveLater = async () => {
+    if (saving) return;
+    const p1 = validateCustomer(draft); if (p1) { goStep(1); return; }
+    const complete = !validateServices(draft, catalog);
+    setSaving(true);
+    try {
+      await saveDraftToServer(draft, catalog, findOrder(draft.orderId), { incomplete: !complete });
+      await clearDraft();
+      snack(complete ? 'Buyurtma saqlandi' : 'Saqlandi — Buyurtmalarda “Tugallanmagan” bo‘lib turadi');
+      onExit();
+    } catch (e) {
+      snack(e instanceof Error ? e.message : 'Saqlanmadi');
+    } finally { setSaving(false); }
+  };
+
   // Telefonning "Orqaga" tugmasi: oldingi qadamga, 1-qadamda — bosh sahifaga (qoralama saqlanib qoladi)
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -169,6 +186,12 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
     <Screen
       title={draft.orderId ? 'Buyurtma tahriri' : TITLES[step]} caption={`BUYURTMA · ${step} / 3`}
       onBack={() => (step === 1 ? onExit() : goStep((step - 1) as 1 | 2))}
+      right={(
+        <Pressable accessibilityRole="button" accessibilityLabel="Saqlash (keyin davom ettirish)" onPress={saveLater} disabled={saving}
+          style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: t.border, backgroundColor: pressed ? t.tealLight : t.card, alignItems: 'center', justifyContent: 'center', opacity: saving ? 0.5 : 1 })}>
+          <Icon name="save" color={t.teal} size={19} strokeWidth={2} />
+        </Pressable>
+      )}
       dock={dock} scrollRef={scrollRef}>
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, borderRadius: 14 }}>
         {(['Mijoz', 'Xizmatlar', 'Hisob'] as const).map((label, i) => {

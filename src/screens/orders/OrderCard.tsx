@@ -33,7 +33,7 @@ export function OrderHead({ o, onOpen, actions, showMoney }: { o: OrderListItem;
         {!!o.client_phone && <Text style={{ fontSize: 12, color: t.muted }}>{o.client_phone}</Text>}
         <Text style={{ fontSize: 11, color: t.muted }}>Topshirish: {displayDate(o.ready_date)}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-          <Badge label={st} tone={st === 'Tayyor' || st === 'O‘rnatildi' ? 'teal' : 'teal'} />
+          {o.incomplete ? <Badge label="Tugallanmagan" tone="red" /> : <Badge label={st} tone={st === 'Tayyor' || st === 'O‘rnatildi' ? 'teal' : 'teal'} />}
           {o.pending && <Badge label="Internet kutilmoqda" tone="grey" />}
           {showMoney && <Badge label={ps === 'full' ? 'To‘langan' : ps === 'partial' ? 'Qisman to‘langan' : 'To‘lanmagan'} tone={ps === 'full' ? 'teal' : 'amber'} />}
         </View>

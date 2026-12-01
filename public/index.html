@@ -15,10 +15,18 @@
       html, body { height: 100%; }
       body { overflow: hidden; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* iOS 26 Safari: yuqori panel rangi sahifa fonidan/qotirilgan elementdan olinadi — sarlavha xiralashmasin */
+      html, body { background: #ffffff; }
+      #top-tint { position: fixed; top: 0; left: 0; right: 0; height: max(env(safe-area-inset-top), 1px); background: #ffffff; z-index: 2147483647; pointer-events: none; }
+      @media (prefers-color-scheme: dark) { html, body, #top-tint { background: #19372c; } }
+      /* iOS: sana maydoni kartadan chiqib ketmasin */
+      input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+      input[type="date"]::-webkit-date-and-time-value { text-align: left; }
     </style>
   </head>
   <body>
     <noscript>Ilova ishlashi uchun JavaScript yoqilgan bo‘lishi kerak.</noscript>
+    <div id="top-tint"></div>
     <div id="root"></div>
     <script>
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
