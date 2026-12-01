@@ -1,7 +1,7 @@
 // Kod va qulflash (Profil sahifasi ichida): o'z kodini almashtirish (eski kod + yangi kod ikki marta) va avtomatik qulflanish vaqti
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { autoLockMinutes, changeMyCode, getLockPref, setLockPref, type Access } from '../lib/auth';
+import { changeMyCode, getLockPref, setLockPref, type Access } from '../lib/auth';
 import { Button, Field, NO_SAVE, Note } from '../ui/components';
 import { Select } from '../ui/Select';
 import { useSnack } from '../ui/SnackContext';
@@ -21,7 +21,7 @@ export function CodeLockForm({ access }: { access: Access }) {
   const [code2, setCode2] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [lock, setLock] = useState<string>(String(autoLockMinutes(access)));
+  const [lock, setLock] = useState<string>('0');
 
   useEffect(() => { getLockPref(access.staff_id).then((p) => { if (p != null) setLock(String(p)); }); }, [access.staff_id]);
 

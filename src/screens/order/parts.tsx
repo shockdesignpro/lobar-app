@@ -76,16 +76,17 @@ export function SectionHeader({ icon, title, right }: { icon: IconName; title: s
   );
 }
 
-export function SoftButton({ label, onPress, icon = 'plus', style, small }: { label: string; onPress: () => void; icon?: IconName; style?: object; small?: boolean }) {
+export function SoftButton({ label, onPress, icon = 'plus', style, small, warn }: { label: string; onPress: () => void; icon?: IconName; style?: object; small?: boolean; warn?: boolean }) {
   const { t } = useTheme();
+  const fg = warn ? t.amber : t.teal;
   return (
     <Pressable accessibilityRole="button" onPress={onPress}
       style={({ pressed }) => [{
-        minHeight: small ? 36 : 44, paddingHorizontal: small ? 12 : 14, borderRadius: small ? 18 : 10, borderWidth: 1, borderColor: t.teal,
-        backgroundColor: t.tealLight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.8 : 1,
+        minHeight: small ? 36 : 44, paddingHorizontal: small ? 12 : 14, borderRadius: small ? 18 : 10, borderWidth: 1, borderColor: fg,
+        backgroundColor: warn ? t.amberLight : t.tealLight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.8 : 1,
       }, style]}>
-      <Icon name={icon} color={t.teal} size={small ? 14 : 16} strokeWidth={2} />
-      <Text style={{ color: t.teal, fontWeight: '700', fontSize: small ? 12 : 13 }}>{label}</Text>
+      <Icon name={icon} color={fg} size={small ? 14 : 16} strokeWidth={2} />
+      <Text style={{ color: fg, fontWeight: '700', fontSize: small ? 12 : 13 }}>{label}</Text>
     </Pressable>
   );
 }

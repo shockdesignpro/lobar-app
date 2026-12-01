@@ -298,7 +298,7 @@ const styles = (t: Theme) => StyleSheet.create({
     backgroundColor: t.card, borderTopWidth: 1, borderTopColor: t.border, justifyContent: 'center',
   },
   navBtn: { flex: 1, maxWidth: 160, alignItems: 'center', gap: 3, paddingVertical: 4 },
-  navIcon: { width: 44, height: 27, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  navIcon: { width: 48, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   navLabel: { fontSize: 10, fontWeight: '600' },
 });
 

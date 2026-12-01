@@ -47,8 +47,8 @@ export async function setLockPref(staffId: string, minutes: number) {
 export function onLockPrefChange(f: () => void) { lockListeners.add(f); return () => { lockListeners.delete(f); }; }
 /** Amaldagi qulflash vaqti (daqiqa); 0 — qulflanmaydi */
 export async function effectiveLockMinutes(a: Access): Promise<number> {
-  const p = await getLockPref(a.staff_id);
-  return p ?? autoLockMinutes(a);
+  // Standart — qulflanmaydi; har kim Profil → "Avtomatik qulflash"da o'zi yoqadi
+  return (await getLockPref(a.staff_id)) ?? 0;
 }
 
 /** O'z kodini almashtirish: eski kod tekshiriladi (5 marta xato — 15 daqiqa blok) */

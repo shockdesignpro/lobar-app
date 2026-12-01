@@ -48,9 +48,18 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
     const pool = catalog.filter((p) => p.section === m.section);
     const list = m.product_ids.map((id) => pool.find((p) => p.id === id)).filter((p): p is CatalogItem => !!p);
     if (!list.length) { snack(`“${m.name}” makrosiga mahsulot biriktirilmagan`); return; }
-    setDraft((d) => applyMacro(d, list, target, newId, m.section));
+    setDraft((d) => applyMacro(d, list, target, newId, m.section, m.id));
     const missing = m.product_ids.length - list.length;
     snack(`${m.name}: ${list.length} ta mahsulot qo‘shildi — miqdorlarini kiriting${missing ? ` (${missing} tasi katalogda topilmadi)` : ''}`);
+  };
+
+  // Shu xona/parda uchun makros allaqachon qo'shilganmi — bo'lsa tugma "−Makros" (sariq) bo'ladi
+  const macroRows = (m: Macro) => draft.rows.filter((r) => r.macroId === m.id && r.roomId === target.roomId
+    && (r.openingId ?? null) === (target.openingId ?? null));
+  const undoMacro = (m: Macro) => {
+    const ids = new Set(macroRows(m).map((r) => r.id));
+    setDraft((d) => ({ ...d, rows: d.rows.filter((r) => !ids.has(r.id)) }));
+    snack(`${m.name}: qo‘shilgan ${ids.size} ta mahsulot olib tashlandi`);
   };
 
   return (
@@ -87,7 +96,9 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
           <View key={section} style={{ gap: 8 }}>
             <SectionHeader icon={meta.icon} title={meta.title} right={macros.some((m) => m.section === section) ? (
               <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-                {macros.filter((m) => m.section === section).map((m) => <SoftButton key={m.id} label={m.name} small onPress={() => runMacro(m)} />)}
+                {macros.filter((m) => m.section === section).map((m) => macroRows(m).length
+                  ? <SoftButton key={m.id} label={m.name} small icon="minus" warn onPress={() => undoMacro(m)} />
+                  : <SoftButton key={m.id} label={m.name} small onPress={() => runMacro(m)} />)}
               </View>
             ) : undefined} />
             <Card style={{ gap: 10 }}>

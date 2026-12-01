@@ -86,22 +86,6 @@ export function PermsTab() {
         </Card>
       ))}
 
-      <Card style={{ gap: 10 }}>
-        <SectionTitle>Tizim (hamma uchun)</SectionTitle>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Text style={{ fontSize: 14, color: t.text }}>Avtomatik qulflash (standart)</Text>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: t.teal }}>{lock} daqiqa</Text>
-        </View>
-        <Slider accessibilityLabel="Avtomatik qulflash, daqiqa" minimumValue={1} maximumValue={10} step={1} value={lock}
-          onValueChange={(v) => setLock(Math.round(v))} minimumTrackTintColor={t.teal} maximumTrackTintColor={t.switchOff} thumbTintColor={t.teal}
-          style={{ width: '100%', height: 36 }} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={{ fontSize: 11, color: t.muted }}>1 daqiqa</Text>
-          <Text style={{ fontSize: 11, color: t.muted }}>10 daqiqa</Text>
-        </View>
-        <Note>Ilova shu vaqt ishlatilmasa, qayta kod so‘raydi. Har bir xodim o‘z telefonida ☰ → “Kod va qulflash” sahifasida boshqa vaqt yoki “Qulflanmasin”ni tanlashi mumkin — bu standart faqat tanlamaganlarga amal qiladi.</Note>
-      </Card>
-
       <Button label="Saqlash" onPress={save} busy={busy} />
       {msg ? <Note tone={msg.tone}>{msg.text}</Note> : <Note>O‘zgarish internet bor hamma qurilmada darhol kuchga kiradi va tarixga yoziladi.</Note>}
     </View>

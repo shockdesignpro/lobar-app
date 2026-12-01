@@ -35,6 +35,8 @@ export type Row = {
   price: number;
   qty: number | null;       // bo'sh bo'lishi mumkin
   roomId: string | null;    // null = umumiy (xonaga biriktirilmagan)
+  /** Makros orqali qo'shilgan bo'lsa — makros id ("−Makros" bosilganda shu qatorlar olib tashlanadi) */
+  macroId?: string;
   openingId: string | null; // qaysi deraza/eshik uchun (costPardaId)
   linkOpening: string | null; // "eni"dan avtomatik yaratilgan bo'lsa, o'sha deraza
   autoSync: boolean;        // eni o'zgarsa miqdor ham o'zgaradimi
@@ -246,10 +248,10 @@ export function setRowQty(d: Draft, rowId: string, qty: number | null): Draft {
 }
 
 /** Makros: mahsulotlarni miqdori bo'sh holda tanlangan xona/derazaga qo'shadi */
-export function applyMacro(d: Draft, products: CatalogItem[], target: CostTarget, newId: NewId, section: Section = 'mahsulot'): Draft {
+export function applyMacro(d: Draft, products: CatalogItem[], target: CostTarget, newId: NewId, section: Section = 'mahsulot', macroId?: string): Draft {
   const rows: Row[] = products.map((p) => ({
     id: newId(), section, productId: p.id, productName: p.name, unit: p.unit, price: p.price,
-    qty: null, roomId: target.roomId, openingId: target.openingId, linkOpening: null, autoSync: false,
+    qty: null, roomId: target.roomId, openingId: target.openingId, linkOpening: null, autoSync: false, macroId,
   }));
   return { ...d, rows: [...d.rows, ...rows] };
 }
