@@ -8,7 +8,24 @@ export type Product = {
   id: string; legacy_id: number | null; name: string; section: Section; price: number; unit: string; sort_order: number;
   /** Ishchi stavkasi (1 birlik uchun) — faqat tikish va o'rnatish xizmatlarida */
   worker_rate: number;
+  /** 'amount' — 1 birlik uchun so'm; 'percent' — xizmat narxidan foiz */
+  worker_rate_type?: 'amount' | 'percent';
 };
+
+/** Ishchiga 1 birlik uchun to'lanadigan summa (xizmat narxidan oshmaydi) */
+export const workerUnitRate = (p: Pick<Product, 'worker_rate' | 'worker_rate_type'>, unitPrice: number) =>
+  p.worker_rate_type === 'percent' ? Math.round(unitPrice * p.worker_rate) / 100 : Math.min(p.worker_rate, Math.max(unitPrice, 0));
+
+const COLS = 'id, legacy_id, name, section, price, unit, sort_order, worker_rate';
+/** 0021 SQL hali ishga tushirilmagan bo'lsa ham ishlaydi */
+async function fetchProducts() {
+  const q = (c: string) => supabase.from('products').select(c).is('deleted_at', null);
+  let r = await q(`${COLS}, worker_rate_type`);
+  if (r.error && /worker_rate_type/.test(r.error.message)) r = await q(COLS);
+  const list = r.error ? null : ((r.data ?? []) as unknown as Product[])
+    .map((p) => ({ ...p, price: Number(p.price), worker_rate: Number(p.worker_rate ?? 0), worker_rate_type: p.worker_rate_type ?? 'amount' })).sort(byName);
+  return { list, error: r.error };
+}
 
 export const SECTION_TITLES: Record<Section, string> = {
   mahsulot: 'Mahsulotlar', tikish: 'Tikish narxlari', ustanovka: 'O‘rnatish narxlari',
@@ -25,16 +42,13 @@ export function useProducts() {
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const { data, error: e } = await supabase
-      .from('products').select('id, legacy_id, name, section, price, unit, sort_order, worker_rate')
-      .is('deleted_at', null);
-    if (e) {
+    const { list, error: e } = await fetchProducts();
+    if (e || !list) {
       // Internet yo'q: oxirgi saqlangan katalog bilan ishlaymiz
-      if (isNetworkError(e)) { setOnline(false); const c = await cacheGet<Product[]>('products'); setItems((prev) => prev ?? c ?? []); return; }
-      setError(e.message); setItems((prev) => prev ?? []); return;
+      if (e && isNetworkError(e)) { setOnline(false); const c = await cacheGet<Product[]>('products'); setItems((prev) => prev ?? c ?? []); return; }
+      setError(e?.message ?? 'Xato'); setItems((prev) => prev ?? []); return;
     }
     setError('');
-    const list = ((data ?? []) as Product[]).map((p) => ({ ...p, price: Number(p.price), worker_rate: Number(p.worker_rate ?? 0) })).sort(byName);
     void cacheSet('products', list);
     setItems(list);
   }, []);
@@ -53,15 +67,22 @@ export function useProducts() {
 
 /** Internetsiz ishlash uchun katalogni oldindan telefonga saqlab qo'yadi */
 export async function prefetchCatalog() {
-  const { data, error } = await supabase.from('products').select('id, legacy_id, name, section, price, unit, sort_order, worker_rate').is('deleted_at', null);
-  if (!error) await cacheSet('products', ((data ?? []) as Product[]).map((p) => ({ ...p, price: Number(p.price), worker_rate: Number(p.worker_rate ?? 0) })).sort(byName));
+  const { list } = await fetchProducts();
+  if (list) await cacheSet('products', list);
 }
 
-export async function saveProduct(p: { id?: string; name: string; section: Section; price: number; unit: string; worker_rate: number }) {
-  if (p.id) {
-    return supabase.from('products').update({ name: p.name, section: p.section, price: p.price, unit: p.unit, worker_rate: p.section === 'mahsulot' ? 0 : p.worker_rate }).eq('id', p.id);
+export async function saveProduct(p: { id?: string; name: string; section: Section; price: number; unit: string; worker_rate: number; worker_rate_type: 'amount' | 'percent' }) {
+  const row: Record<string, unknown> = {
+    name: p.name, section: p.section, price: p.price, unit: p.unit, worker_rate: p.section === 'mahsulot' ? 0 : p.worker_rate,
+  };
+  // Foiz faqat 0021 SQL dan keyin saqlanadi; oddiy summa avvalgidek
+  if (p.worker_rate_type === 'percent' || p.id) row.worker_rate_type = p.section === 'mahsulot' ? 'amount' : p.worker_rate_type;
+  const run = (r: Record<string, unknown>) => (p.id ? supabase.from('products').update(r).eq('id', p.id) : supabase.from('products').insert(r));
+  let res = await run(row);
+  if (res.error && /worker_rate_type/.test(res.error.message) && p.worker_rate_type !== 'percent') {
+    delete row.worker_rate_type; res = await run(row);
   }
-  return supabase.from('products').insert({ name: p.name, section: p.section, price: p.price, unit: p.unit, worker_rate: p.section === 'mahsulot' ? 0 : p.worker_rate });
+  return res;
 }
 
 /** O'chirish = arxivga yuborish (deleted_at). Eski buyurtmalardagi narxlar o'zgarmaydi. */

@@ -114,7 +114,9 @@ export function CatalogScreen({ access }: { access: Access }) {
                   </Text>
                   {p.section !== 'mahsulot' && (
                     <Text style={{ fontSize: 12, color: p.worker_rate ? t.muted : t.amber, marginTop: 2 }}>
-                      {p.worker_rate ? `Ishchiga: ${fmtN(p.worker_rate)} so‘m / ${p.unit}` : 'Ishchi stavkasi kiritilmagan'}
+                      {!p.worker_rate ? 'Ishchi stavkasi kiritilmagan'
+                        : p.worker_rate_type === 'percent' ? `Ishchiga: ${fmtN(p.worker_rate)}% (${fmtN(Math.round(p.price * p.worker_rate / 100))} so‘m / ${p.unit})`
+                        : `Ishchiga: ${fmtN(p.worker_rate)} so‘m / ${p.unit}`}
                     </Text>
                   )}
                 </View>
@@ -165,6 +167,7 @@ function ProductSheet({ product, onClose, onSaved }: { product: Product | 'new' 
   const [price, setPrice] = useState('');
   const [unit, setUnit] = useState('m');
   const [rate, setRate] = useState('');
+  const [rateType, setRateType] = useState<'amount' | 'percent'>('amount');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [openedFor, setOpenedFor] = useState<Product | 'new' | null>(null);
@@ -172,7 +175,7 @@ function ProductSheet({ product, onClose, onSaved }: { product: Product | 'new' 
   // Oyna har ochilganda maydonlarni to'ldiramiz
   if (product !== openedFor) {
     setOpenedFor(product);
-    setSection(p?.section ?? 'mahsulot'); setName(p?.name ?? ''); setPrice(p ? fmtN(p.price) : ''); setUnit(p?.unit ?? 'm'); setRate(p?.worker_rate ? fmtN(p.worker_rate) : ''); setErr('');
+    setSection(p?.section ?? 'mahsulot'); setName(p?.name ?? ''); setPrice(p ? fmtN(p.price) : ''); setUnit(p?.unit ?? 'm'); setRate(p?.worker_rate ? fmtN(p.worker_rate) : ''); setRateType(p?.worker_rate_type ?? 'amount'); setErr('');
   }
 
   const save = async () => {
@@ -180,9 +183,11 @@ function ProductSheet({ product, onClose, onSaved }: { product: Product | 'new' 
     if (!name.trim()) { setErr('Nom kiriting!'); return; }
     if (n === null) { setErr('Narxni to‘g‘ri kiriting. Masalan: 60 000'); return; }
     const r = section === 'mahsulot' || !rate.trim() ? 0 : calcNumber(rate);
-    if (r === null) { setErr('Ishchi stavkasini to‘g‘ri kiriting. Masalan: 15 000'); return; }
+    if (r === null) { setErr(rateType === 'percent' ? 'Foizni to‘g‘ri kiriting. Masalan: 25' : 'Ishchi stavkasini to‘g‘ri kiriting. Masalan: 15 000'); return; }
+    if (section !== 'mahsulot' && rateType === 'percent' && r > 100) { setErr('Foiz 100 dan oshmasin'); return; }
+    if (section !== 'mahsulot' && rateType === 'amount' && r > n) { setErr(`Ishchi stavkasi xizmat narxidan (${fmtN(n)} so‘m) oshmasin`); return; }
     setBusy(true);
-    const { error } = await saveProduct({ id: p?.id, name: name.trim(), section, price: n, unit, worker_rate: r });
+    const { error } = await saveProduct({ id: p?.id, name: name.trim(), section, price: n, unit, worker_rate: r, worker_rate_type: rateType });
     setBusy(false);
     if (error) setErr(error.message); else onSaved(isNew ? 'Qo‘shildi' : 'Yangilandi');
   };
@@ -212,16 +217,24 @@ function ProductSheet({ product, onClose, onSaved }: { product: Product | 'new' 
         <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
             <View style={{ flex: 1 }}>
-              <Field label={`Ishchi stavkasi (1 ${unit} uchun, so‘m)`} placeholder="Masalan: 15 000" value={rate} onChangeText={(v) => setRate(groupTyping(v))} keyboardType="decimal-pad" />
+              <Field label={rateType === 'percent' ? 'Ishchi haqi (xizmat narxidan, %)' : `Ishchi stavkasi (1 ${unit} uchun, so‘m)`}
+                placeholder={rateType === 'percent' ? 'Masalan: 25' : 'Masalan: 15 000'} value={rate}
+                onChangeText={(v) => setRate(rateType === 'percent' ? v.replace(/[^\d.,]/g, '').slice(0, 5) : groupTyping(v))} keyboardType="decimal-pad" />
             </View>
-            {/* Narx bilan bir xil */}
-            <Pressable accessibilityRole="button" accessibilityLabel="Ishchi stavkasi narx bilan bir xil" onPress={() => setRate(price)}
+            {/* so'm yoki % */}
+            <View style={{ width: 84 }}>
+              <Select compact accessibilityLabel="Ish haqi turi" value={rateType}
+                options={[{ key: 'amount', label: 'so‘m' }, { key: 'percent', label: '%' }]}
+                onChange={(k) => { setRateType(k as 'amount' | 'percent'); setRate(''); }} />
+            </View>
+            {/* Narx bilan bir xil (100%) */}
+            <Pressable accessibilityRole="button" accessibilityLabel="Ishchi stavkasi narx bilan bir xil" onPress={() => setRate(rateType === 'percent' ? '100' : price)}
               style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 12, backgroundColor: t.tealLight, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
               <Icon name="equal" color={t.teal} size={22} strokeWidth={2.6} />
             </Pressable>
           </View>
           <Text style={{ fontSize: 12, color: t.muted, lineHeight: 17, marginTop: -4 }}>
-            {section === 'tikish' ? 'Tikuvchiga “Dazmolandi” belgilanganda' : 'Ustaga “Pardani o‘rnatish” belgilanganda'} miqdor × stavka hisoblanadi. Bir necha kishi bo‘lsa, teng bo‘linadi.
+            {section === 'tikish' ? 'Tikuvchiga “Dazmolandi” belgilanganda' : 'Ustaga “Pardani o‘rnatish” belgilanganda'} {rateType === 'percent' ? 'xizmat summasidan shu foiz' : 'miqdor × stavka'} hisoblanadi (xizmat narxidan oshmaydi). Bir necha kishi bo‘lsa, teng bo‘linadi.
           </Text>
         </>
       )}
