@@ -1,5 +1,6 @@
 // Mijoz uchun kuzatish havolasi: https://parda.expo.app/?t=<kod>
 // Kod — buyurtma id'sining (tasodifiy uuid) qisqa yozuvi, 22 belgi. Bazada track_order(kod).
+import { Platform, Share } from 'react-native';
 import { supabase } from './supabase';
 
 export const TRACK_BASE = 'https://parda.expo.app/';
@@ -16,13 +17,48 @@ export function trackToken(orderId: string): string {
   }
   return out;
 }
-export const trackUrl = (orderId: string) => `${TRACK_BASE}?t=${trackToken(orderId)}`;
+/** Qisqa kod (8 belgi, 0019 SQL) bo'lsa — qisqa havola, bo'lmasa uuid'dan uzunroq havola */
+export const trackUrl = (orderId: string, code?: string | null) => `${TRACK_BASE}?t=${code || trackToken(orderId)}`;
+
+// Qalin harflar: oddiy matnda (Telegram, WhatsApp, SMS) ham qalin ko'rinadigan Unicode belgilar
+function bold(text: string) {
+  return Array.from(text).map((ch) => {
+    const c = ch.codePointAt(0)!;
+    if (c >= 65 && c <= 90) return String.fromCodePoint(0x1d400 + c - 65);
+    if (c >= 97 && c <= 122) return String.fromCodePoint(0x1d41a + c - 97);
+    if (c >= 48 && c <= 57) return String.fromCodePoint(0x1d7ce + c - 48);
+    return ch;
+  }).join('');
+}
+
+export function trackMessage(clientName: string | null | undefined, url: string) {
+  const name = (clientName ?? '').trim().split(/\s+/)[0] ?? '';
+  return `Assalomu alaykum${name ? `, ${bold(name)}` : ''}!\n\n`
+    + `Buyurtmangiz holatini shu havola orqali kuzatishingiz mumkin:\n${url}\n\n`
+    + bold('“Lobar” pardalar uyi bilan uyingizga fayz olib kiring.');
+}
+
+/** Mijozga havolani yuborish: telefonning ulashish oynasi (Telegram, SMS, WhatsApp), bo'lmasa nusxalash.
+ *  Qaytaradi: 'shared' | 'copied' | 'cancelled' */
+export async function shareTrackLink(orderId: string, clientName: string | null | undefined, code?: string | null): Promise<'shared' | 'copied' | 'cancelled'> {
+  const message = trackMessage(clientName, trackUrl(orderId, code));
+  try {
+    if (Platform.OS === 'web') {
+      const nav = navigator as Navigator & { share?: (d: { text?: string }) => Promise<void> };
+      if (nav.share) { await nav.share({ text: message }); return 'shared'; }
+      await navigator.clipboard.writeText(message);
+      return 'copied';
+    }
+    const r = await Share.share({ message });
+    return r.action === Share.dismissedAction ? 'cancelled' : 'shared';
+  } catch { return 'cancelled'; }
+}
 
 /** Brauzer manzilida ?t= bo'lsa — kuzatish kodi */
 export function trackTokenFromUrl(): string | null {
   if (typeof window === 'undefined' || !window.location) return null;
   const t = new URLSearchParams(window.location.search).get('t');
-  return t && /^[A-Za-z0-9_-]{10,40}$/.test(t) ? t : null;
+  return t && /^[A-Za-z0-9_-]{8,40}$/.test(t) ? t : null;
 }
 
 export type TrackStep = { key: string; label: string; done: boolean; started?: boolean; at: string | null };

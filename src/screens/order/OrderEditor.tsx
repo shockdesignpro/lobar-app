@@ -5,7 +5,8 @@ import { useProducts } from '../../lib/catalog';
 import { fmtSom } from '../../lib/format';
 import { receiptFileName, receiptHtml } from '../../lib/receipt';
 import { supabase } from '../../lib/supabase';
-import { autoDownloadAfterSave, downloadReceipt, makeReceiptImage, shareReceipt, type ReceiptImage } from '../../lib/receiptImage';
+import { autoDownloadAfterSave, downloadReceipt, makeReceiptImage, type ReceiptImage } from '../../lib/receiptImage';
+import { shareTrackLink } from '../../lib/track';
 import { clearDraft, loadMacros, loadUsage, saveDraftToServer, useDraft, type Macro, type SaveResult } from '../../lib/order/draft';
 import { findOrder, orderNumber } from '../../lib/orders';
 import {
@@ -33,7 +34,7 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
   const [usage, setUsage] = useState<Record<string, number>>({});
   const [sel, setSel] = useState<{ roomId: string | null | undefined; openingId: string | null | undefined }>({ roomId: undefined, openingId: undefined });
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<{ no: number | null; total: number; queued: boolean } | null>(null);
+  const [saved, setSaved] = useState<{ no: number | null; total: number; queued: boolean; id: string; name: string; code?: string | null } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptImage | null>(null);
   const [receiptBusy, setReceiptBusy] = useState(false);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -77,7 +78,12 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
     try {
       result = await saveDraftToServer(draft, catalog, existing);
       await clearDraft();
-      setSaved({ no: result.order_no, total: Number(result.total), queued: result.queued });
+      setSaved({ no: result.order_no, total: Number(result.total), queued: result.queued, id: result.id, name: draft.client.name });
+      // Qisqa kuzatish kodi (internet bo'lsa)
+      if (!result.queued) {
+        void supabase.from('orders').select('track_code').eq('id', result.id).maybeSingle()
+          .then(({ data }) => { const code = (data as { track_code?: string } | null)?.track_code; if (code) setSaved((s) => (s && s.id === result.id ? { ...s, code } : s)); }, () => {});
+      }
     } catch (e) {
       snack(e instanceof Error ? e.message : 'Saqlanmadi');
       setSaving(false);
@@ -155,7 +161,11 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
         )}
         {receipt && (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button label="Ulashish" icon="upload" style={{ flex: 1 }} onPress={async () => { if (!(await shareReceipt(receipt))) snack('Bu qurilmada ulashish yo‘q — “Yuklab olish”ni bosing'); }} />
+            <Button label="Mijozga havola" icon="share" style={{ flex: 1 }} onPress={async () => {
+              if (!saved) return;
+              const r = await shareTrackLink(saved.id, saved.name, saved.code);
+              if (r === 'copied') snack('Xabar nusxalandi — Telegram yoki SMS ga qo‘ying');
+            }} />
             <Button kind="soft" label={Platform.OS === 'web' ? 'Yuklab olish' : 'Galereyaga saqlash'} icon="download" style={{ flex: 1 }}
               onPress={async () => { const ok = await downloadReceipt(receipt); if (Platform.OS !== 'web') snack(ok ? 'Galereyaga saqlandi' : 'Galereyaga ruxsat berilmadi'); }} />
           </View>

@@ -37,6 +37,8 @@ export type OrderListItem = {
   pending?: boolean;
   /** Tugallanmagan: faqat mijoz ma'lumoti saqlangan, mahsulotlar keyin kiritiladi */
   incomplete?: boolean;
+  /** Mijoz kuzatish havolasi uchun qisqa kod (0019 SQL) */
+  track_code?: string | null;
 };
 
 export const orderNumber = (o: { order_no: number | null }) => (o.order_no ? String(o.order_no).padStart(4, '0') : '—');
@@ -79,7 +81,7 @@ export function createdFrom(f: 'all' | 'today' | 'week' | 'month'): number | nul
 
 type DbOrder = {
   id: string; order_no: number | null; order_year: number | null; created_at: string; ready_date: string | null; total: number | string;
-  photos: string[] | null; photo_captions: string[] | null; incomplete?: boolean | null;
+  photos: string[] | null; photo_captions: string[] | null; incomplete?: boolean | null; track_code?: string | null;
   client_name: string | null; client_phone: string | null; client_address: string | null;
   clients: { name: string; phone: string | null; address: string | null } | null;
   payments: { id: string; amount: number | string; paid_at: string; cancelled_at: string | null; deleted_at: string | null }[];
@@ -148,8 +150,9 @@ async function fetchOrders(full: boolean): Promise<OrderListItem[]> {
   if (full) {
     const cols = 'id, order_no, order_year, created_at, ready_date, total, photos, photo_captions, client_name, client_phone, client_address, clients(name, phone, address), payments(id, amount, paid_at, cancelled_at, deleted_at), order_steps(step_key, done, deleted_at), order_assignees(staff_id, task, deleted_at)';
     const q = (c: string) => supabase.from('orders').select(c).is('deleted_at', null).order('created_at', { ascending: false });
-    let { data, error: e } = await q(`${cols}, incomplete`);
-    // 0018 SQL hali ishga tushirilmagan bo'lsa — "incomplete" ustunisiz
+    let { data, error: e } = await q(`${cols}, incomplete, track_code`);
+    // 0018/0019 SQL hali ishga tushirilmagan bo'lsa — yangi ustunlarsiz
+    if (e && /track_code/.test(e.message)) ({ data, error: e } = await q(`${cols}, incomplete`));
     if (e && /incomplete/.test(e.message)) ({ data, error: e } = await q(cols));
     if (e) throw e;
     return ((data ?? []) as unknown as DbOrder[]).map((o) => ({
@@ -158,7 +161,7 @@ async function fetchOrders(full: boolean): Promise<OrderListItem[]> {
       payments: o.payments.filter((p) => !p.cancelled_at && !p.deleted_at).map((p) => ({ id: p.id, amount: Number(p.amount), paid_at: p.paid_at })).sort((a, b) => a.paid_at.localeCompare(b.paid_at)),
       steps: Object.fromEntries(o.order_steps.filter((s) => !s.deleted_at).map((s) => [s.step_key, s.done])),
       assignees: o.order_assignees.filter((a) => !a.deleted_at).map((a) => ({ staff_id: a.staff_id, task: a.task })),
-      photos: o.photos ?? [], photo_captions: o.photo_captions ?? [], incomplete: !!o.incomplete,
+      photos: o.photos ?? [], photo_captions: o.photo_captions ?? [], incomplete: !!o.incomplete, track_code: o.track_code ?? null,
     }));
   }
   // Tikuvchi va usta: faqat biriktirilgan buyurtmalar, narxsiz
