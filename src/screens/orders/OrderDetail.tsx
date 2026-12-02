@@ -279,6 +279,7 @@ function OrderProfitBox({ orderId }: { orderId: string }) {
   useEffect(load, [load]);
   useMoneyLive(load);
   if (!p) return null;
+  const minus = (v: number) => `${v ? '−' : ''}${fmtSom(v)}`;
   const row = (label: string, v: string, color = t.text) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
       <Text style={{ fontSize: 13, color: t.muted }}>{label}</Text>
@@ -289,8 +290,15 @@ function OrderProfitBox({ orderId }: { orderId: string }) {
     <Card style={{ gap: 8 }}>
       <Text style={{ fontSize: 14, fontWeight: '800', color: t.text }}>Buyurtma foydasi</Text>
       {row('Buyurtma summasi', fmtSom(p.total))}
-      {row('Bog‘langan xarajatlar', `${p.expenses ? '−' : ''}${fmtSom(p.expenses)}`, p.expenses ? t.red : t.muted)}
-      {row('Ishchilar ish haqi', `${p.payroll ? '−' : ''}${fmtSom(p.payroll)}`, p.payroll ? t.red : t.muted)}
+      {row('Xarajatlar (mahsulotlar)', minus(p.materials), p.materials ? t.red : t.muted)}
+      {p.expenses > 0 && row('Bog‘langan xarajatlar', minus(p.expenses), t.red)}
+      {/* Ish haqi: tikish va o'rnatish stavkalari bo'yicha (ish hali bajarilmagan bo'lsa ham) */}
+      {p.payrollTikish + p.payrollOrnatish >= p.payroll ? (
+        <>
+          {row('Tikuvchi ish haqi', minus(p.payrollTikish), p.payrollTikish ? t.red : t.muted)}
+          {row('Usta ish haqi', minus(p.payrollOrnatish), p.payrollOrnatish ? t.red : t.muted)}
+        </>
+      ) : row('Ishchilar ish haqi', minus(p.payroll), t.red)}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: t.divider }}>
         <Text style={{ fontSize: 14, fontWeight: '800', color: t.text }}>Foyda</Text>
         <Text style={{ fontSize: 16, fontWeight: '800', color: p.profit < 0 ? t.red : t.teal }}>{p.profit < 0 ? '−' : ''}{fmtSom(Math.abs(p.profit))}</Text>

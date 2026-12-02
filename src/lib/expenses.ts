@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 export type ExpenseCategory = { id: string; name: string; sort_order: number; is_default: boolean };
 export type Expense = { id: string; category_id: string; amount: number; spent_on: string; note: string | null; order_id: string | null };
 export type Profit = { income: number; expenses: number; payroll: number; paid_out: number; profit: number; categories: { name: string; amount: number }[] };
-export type OrderProfit = { total: number; expenses: number; payroll: number; profit: number };
+export type OrderProfit = { total: number; materials: number; expenses: number; payrollTikish: number; payrollOrnatish: number; payroll: number; profit: number };
 
 const num = (v: unknown) => Number(v ?? 0) || 0;
 /** Mahalliy sana (YYYY-MM-DD) */
@@ -43,8 +43,11 @@ export async function loadProfit(from: Date, to: Date): Promise<Profit> {
 export async function loadOrderProfit(orderId: string): Promise<OrderProfit | null> {
   const { data, error } = await supabase.rpc('order_profit', { p_order: orderId });
   if (error || !data) return null;
-  const d = data as OrderProfit;
-  return { total: num(d.total), expenses: num(d.expenses), payroll: num(d.payroll), profit: num(d.profit) };
+  const d = data as Record<string, unknown>;
+  return {
+    total: num(d.total), materials: num(d.materials), expenses: num(d.expenses),
+    payrollTikish: num(d.payroll_tikish), payrollOrnatish: num(d.payroll_ornatish), payroll: num(d.payroll), profit: num(d.profit),
+  };
 }
 
 /** Xarajat, to'lov yoki ish haqi o'zgarsa — qayta o'qish */
