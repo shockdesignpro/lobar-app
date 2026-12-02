@@ -161,10 +161,10 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
         )}
         {receipt && (
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button label="Mijozga havola" icon="share" style={{ flex: 1 }} onPress={async () => {
+            <Button label="Telegram’da yuborish" icon="share" style={{ flex: 1 }} onPress={async () => {
               if (!saved) return;
               const r = await shareTrackLink(saved.id, saved.name, saved.code);
-              if (r === 'copied') snack('Xabar nusxalandi — Telegram yoki SMS ga qo‘ying');
+              if (r === 'copied') snack('Xabar nusxalandi — Telegram’ga qo‘ying');
             }} />
             <Button kind="soft" label={Platform.OS === 'web' ? 'Yuklab olish' : 'Galereyaga saqlash'} icon="download" style={{ flex: 1 }}
               onPress={async () => { const ok = await downloadReceipt(receipt); if (Platform.OS !== 'web') snack(ok ? 'Galereyaga saqlandi' : 'Galereyaga ruxsat berilmadi'); }} />

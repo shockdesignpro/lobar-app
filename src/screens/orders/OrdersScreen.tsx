@@ -65,13 +65,13 @@ export function OrdersScreen({ access, onEdit, focusId, setFocusId, preset }: {
   // Mijozga chek o'rniga kuzatish havolasi: Telegram / SMS / WhatsApp, bo'lmasa nusxa
   const shareTrack = async (o: OrderListItem) => {
     const r = await shareTrackLink(o.id, o.client_name, o.track_code);
-    if (r === 'copied') snack('Xabar nusxalandi — Telegram yoki SMS ga qo‘ying');
+    if (r === 'copied') snack('Xabar nusxalandi — Telegram’ga qo‘ying');
   };
 
   const actions = (o: OrderListItem) => (
     <>
       {can(access, 'orders.edit') && <MiniAction icon="edit" label="Buyurtmani tahrirlash" onPress={() => edit(o)} />}
-      {money && <MiniAction icon="share" label="Mijozga havola yuborish" onPress={() => shareTrack(o)} />}
+      {money && <MiniAction icon="share" label="Mijozga havolani Telegram orqali yuborish" onPress={() => shareTrack(o)} />}
       {can(access, 'archive.send') && <MiniAction icon="trash" label="Buyurtmani o‘chirish" danger onPress={() => remove(o)} />}
     </>
   );
