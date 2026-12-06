@@ -11,9 +11,12 @@ import { Icon } from '../../ui/Icon';
 import { useTheme } from '../../ui/ThemeContext';
 import { Input, Label, SectionHeader, SoftButton } from './parts';
 import { PhotoEditor } from '../../ui/Photos';
+import { ClientSuggest } from '../ClientsScreen';
 
-export function StepClient({ draft, setDraft, catalog, invalid, onNewClient }: {
+export function StepClient({ draft, setDraft, catalog, invalid, onNewClient, suggest }: {
   draft: Draft; setDraft: (fn: (d: Draft) => Draft) => void; catalog: CatalogItem[]; invalid: string | null; onNewClient: () => void;
+  /** Eski mijozlarni taklif qilish (yangi buyurtma, "hamma buyurtmalarni ko'rish" ruxsati bilan) */
+  suggest?: boolean;
 }) {
   const { t } = useTheme();
   const wide = useWindowDimensions().width >= 760;
@@ -43,6 +46,10 @@ export function StepClient({ draft, setDraft, catalog, invalid, onNewClient }: {
           <Input accessibilityLabel="Telefon raqami" autoComplete="off" importantForAutofill="no" value={c.phone} keyboardType="phone-pad" invalid={invalid === 'phone'}
             onChangeText={(v) => setClient({ phone: normalizePhone(v) })} />
         </View>
+        {suggest && (
+          <ClientSuggest name={c.name} phone={c.phone}
+            onPick={(x) => setClient({ name: x.name, phone: x.phone ? normalizePhone(x.phone) : c.phone, address: x.address ?? c.address })} />
+        )}
         <View style={{ paddingTop: 12, borderTopWidth: 1, borderTopColor: t.divider }}>
           <Label>Tayyor bo‘lish sanasi (ixtiyoriy)</Label>
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>

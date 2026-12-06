@@ -162,7 +162,7 @@ export function Button({ label, onPress, kind = 'primary', icon, busy, disabled,
         flexDirection: 'row', gap: 8, paddingHorizontal: 12, opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
       }, style]}>
       {busy ? <ActivityIndicator color={look.fg} /> : (<>
-        {icon && <Icon name={icon} color={look.fg} size={18} strokeWidth={2} />}
+        {icon && <View style={{ flexShrink: 0 }}><Icon name={icon} color={look.fg} size={18} strokeWidth={2} /></View>}
         <Text style={{ color: look.fg, fontWeight: '700', fontSize: look.size, textAlign: 'center' }}>{label}</Text>
       </>)}
     </Pressable>

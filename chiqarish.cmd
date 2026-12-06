@@ -10,6 +10,15 @@ cd /d "%~dp0"
 set EAS_NO_VCS=1
 set EAS_PROJECT_ROOT=%cd%
 
+rem Expo hisobiga kirilmagan bo'lsa — brauzer orqali kirish (pochtaga kelgan kod bilan, parolsiz)
+call npx.cmd eas-cli@latest whoami >nul 2>&1
+if errorlevel 1 (
+  echo.
+  echo [0/3] Expo hisobiga kirish: brauzer ochiladi, odatdagidek pochtadagi kod bilan kiring...
+  call npx.cmd eas-cli@latest login --browser
+  if errorlevel 1 goto xato
+)
+
 echo.
 echo [1/3] Brauzer versiyasi yig'ilmoqda...
 call npx.cmd expo export -p web

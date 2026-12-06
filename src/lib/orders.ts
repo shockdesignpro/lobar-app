@@ -31,6 +31,8 @@ export type OrderListItem = {
   id: string; order_no: number | null; order_year: number | null; created_at: string; ready_date: string | null;
   total: number | null; // ishchilar uchun null (narx ko'rinmaydi)
   client_name: string; client_phone: string | null; client_address: string | null;
+  /** Mijozlar bazasidagi yozuv (ishchilarda yo'q) */
+  client_id?: string | null;
   payments: Payment[]; steps: Partial<Record<StepKey, boolean>>; assignees: Assignee[];
   photos: string[]; photo_captions: string[];
   /** internet qaytishini kutayotgan o'zgarishi bor */
@@ -81,6 +83,7 @@ export function createdFrom(f: 'all' | 'today' | 'week' | 'month'): number | nul
 
 type DbOrder = {
   id: string; order_no: number | null; order_year: number | null; created_at: string; ready_date: string | null; total: number | string;
+  client_id: string | null;
   photos: string[] | null; photo_captions: string[] | null; incomplete?: boolean | null; track_code?: string | null;
   client_name: string | null; client_phone: string | null; client_address: string | null;
   clients: { name: string; phone: string | null; address: string | null } | null;
@@ -148,7 +151,7 @@ const cacheName = (full: boolean) => (full ? 'orders.all' : 'orders.work');
 
 async function fetchOrders(full: boolean): Promise<OrderListItem[]> {
   if (full) {
-    const cols = 'id, order_no, order_year, created_at, ready_date, total, photos, photo_captions, client_name, client_phone, client_address, clients(name, phone, address), payments(id, amount, paid_at, cancelled_at, deleted_at), order_steps(step_key, done, deleted_at), order_assignees(staff_id, task, deleted_at)';
+    const cols = 'id, client_id, order_no, order_year, created_at, ready_date, total, photos, photo_captions, client_name, client_phone, client_address, clients(name, phone, address), payments(id, amount, paid_at, cancelled_at, deleted_at), order_steps(step_key, done, deleted_at), order_assignees(staff_id, task, deleted_at)';
     const q = (c: string) => supabase.from('orders').select(c).is('deleted_at', null).order('created_at', { ascending: false });
     let { data, error: e } = await q(`${cols}, incomplete, track_code`);
     // 0018/0019 SQL hali ishga tushirilmagan bo'lsa — yangi ustunlarsiz
@@ -156,7 +159,7 @@ async function fetchOrders(full: boolean): Promise<OrderListItem[]> {
     if (e && /incomplete/.test(e.message)) ({ data, error: e } = await q(cols));
     if (e) throw e;
     return ((data ?? []) as unknown as DbOrder[]).map((o) => ({
-      id: o.id, order_no: o.order_no, order_year: o.order_year, created_at: o.created_at, ready_date: o.ready_date, total: Number(o.total),
+      id: o.id, client_id: o.client_id, order_no: o.order_no, order_year: o.order_year, created_at: o.created_at, ready_date: o.ready_date, total: Number(o.total),
       client_name: o.client_name ?? o.clients?.name ?? 'Mijoz', client_phone: o.client_phone ?? o.clients?.phone ?? null, client_address: o.client_address ?? o.clients?.address ?? null,
       payments: o.payments.filter((p) => !p.cancelled_at && !p.deleted_at).map((p) => ({ id: p.id, amount: Number(p.amount), paid_at: p.paid_at })).sort((a, b) => a.paid_at.localeCompare(b.paid_at)),
       steps: Object.fromEntries(o.order_steps.filter((s) => !s.deleted_at).map((s) => [s.step_key, s.done])),

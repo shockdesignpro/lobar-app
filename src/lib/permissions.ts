@@ -10,6 +10,7 @@ export const PERM_GROUPS: PermGroup[] = [
       { key: 'orders.edit', label: 'Buyurtma yaratish va tahrirlash' },
       { key: 'orders.assign', label: 'Tikuvchi va usta biriktirish' },
       { key: 'clients.contact_view', label: 'Mijoz telefoni va manzilini ko‘rish' },
+      { key: 'purchases.view', label: 'Xarid ro‘yxati', hint: 'Olinishi kerak bo‘lgan mahsulotlarni ko‘rish va “olindi” belgilash' },
     ],
   },
   {

@@ -14,8 +14,8 @@ import { useTheme } from '../ui/ThemeContext';
 import { Avatar } from '../ui/Avatar';
 import { useUnread } from '../lib/inbox';
 
-export function SettingsMenu({ visible, onClose, access, onOpenAdmin, onSignOut, onOpenPayroll, onOpenExpenses, onOpenProfile, onOpenTrash, onOpenInbox }: {
-  visible: boolean; onClose: () => void; access: Access; onOpenAdmin: () => void; onSignOut: () => void; onOpenPayroll: () => void; onOpenExpenses: () => void;
+export function SettingsMenu({ visible, onClose, access, onOpenAdmin, onSignOut, onOpenPayroll, onOpenExpenses, onOpenPurchases, onOpenClients, onOpenProfile, onOpenTrash, onOpenInbox }: {
+  visible: boolean; onClose: () => void; access: Access; onOpenAdmin: () => void; onSignOut: () => void; onOpenPayroll: () => void; onOpenExpenses: () => void; onOpenPurchases: () => void; onOpenClients: () => void;
   onOpenProfile: () => void; onOpenTrash: () => void; onOpenInbox: () => void;
 }) {
   const { t } = useTheme();
@@ -79,6 +79,12 @@ export function SettingsMenu({ visible, onClose, access, onOpenAdmin, onSignOut,
               {can(access, 'payroll.manage') ? (
                 <Row icon="wallet" title="Ish haqi" sub="Tikuvchi va ustalar hisobi" onPress={() => go(onOpenPayroll)} />
               ) : null}
+              {can(access, 'orders.view_all') && (
+                <Row icon="user" title="Mijozlar" sub="Mijozlar bazasi, buyurtmalari va qarzi" onPress={() => go(onOpenClients)} />
+              )}
+              {can(access, 'purchases.view') && (
+                <Row icon="cart" title="Xarid ro‘yxati" sub="Olinishi kerak bo‘lgan mahsulotlar" onPress={() => go(onOpenPurchases)} />
+              )}
               {can(access, 'expenses.manage') && (
                 <Row icon="receipt" title="Xarajatlar" sub="Xarajatlar va sof foyda" onPress={() => go(onOpenExpenses)} />
               )}

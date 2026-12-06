@@ -4,7 +4,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 export type IconName =
   | 'back' | 'moon' | 'sun' | 'lock' | 'shield' | 'plus' | 'home' | 'clock' | 'scissors'
   | 'receipt' | 'chevron' | 'users' | 'logout' | 'key' | 'search' | 'edit' | 'trash' | 'download' | 'upload'
-  | 'user' | 'layout' | 'door' | 'window' | 'close' | 'box' | 'wrench' | 'file' | 'arrowRight' | 'check' | 'share' | 'inbox' | 'image' | 'camera' | 'bell' | 'calendar' | 'cloud' | 'menu' | 'zap' | 'wallet' | 'undo' | 'pen' | 'flip' | 'magnet' | 'equal' | 'link' | 'save' | 'minus';
+  | 'user' | 'layout' | 'door' | 'window' | 'close' | 'box' | 'wrench' | 'file' | 'arrowRight' | 'check' | 'share' | 'inbox' | 'image' | 'camera' | 'bell' | 'calendar' | 'cloud' | 'menu' | 'zap' | 'wallet' | 'undo' | 'pen' | 'flip' | 'magnet' | 'equal' | 'link' | 'save' | 'minus' | 'cart' | 'phone' | 'send';
 
 export function Icon({ name, size = 20, color, strokeWidth = 1.8 }: { name: IconName; size?: number; color: string; strokeWidth?: number }) {
   const p = { stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
@@ -25,6 +25,9 @@ export function Icon({ name, size = 20, color, strokeWidth = 1.8 }: { name: Icon
       {name === 'logout' && (<><Path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" {...p} /><Path d="M10 17l-5-5 5-5" {...p} /><Path d="M5 12h12" {...p} /></>)}
       {name === 'search' && (<><Circle cx="11" cy="11" r="7" {...p} /><Path d="M21 21l-4.35-4.35" {...p} /></>)}
       {name === 'edit' && (<><Path d="M12 20h9" {...p} /><Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" {...p} /></>)}
+      {name === 'cart' && (<><Circle cx="9" cy="20" r="1.5" {...p} /><Circle cx="18" cy="20" r="1.5" {...p} /><Path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21 7H6.2" {...p} /></>)}
+      {name === 'phone' && <Path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" {...p} />}
+      {name === 'send' && (<><Path d="M22 2 11 13" {...p} /><Path d="M22 2l-7 20-4-9-9-4 20-7z" {...p} /></>)}
       {name === 'trash' && (<><Path d="M3 6h18" {...p} /><Path d="M8 6V4h8v2" {...p} /><Path d="M19 6l-1 14H6L5 6" {...p} /><Path d="M10 11v6M14 11v6" {...p} /></>)}
       {name === 'download' && (<><Path d="M12 3v12" {...p} /><Path d="M7 10l5 5 5-5" {...p} /><Path d="M5 21h14" {...p} /></>)}
       {name === 'upload' && (<><Path d="M12 15V3" {...p} /><Path d="M7 8l5-5 5 5" {...p} /><Path d="M5 21h14" {...p} /></>)}

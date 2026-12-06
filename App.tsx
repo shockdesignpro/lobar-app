@@ -22,6 +22,8 @@ import { ReportScreen } from './src/screens/ReportScreen';
 import { SettingsMenu } from './src/screens/SettingsMenu';
 import { PayrollScreen } from './src/screens/PayrollScreen';
 import { ExpensesScreen } from './src/screens/ExpensesScreen';
+import { PurchasesScreen } from './src/screens/PurchasesScreen';
+import { ClientScreen, ClientsScreen } from './src/screens/ClientsScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { ProfileSheet } from './src/screens/ProfileSheet';
 import { TrashScreen } from './src/screens/TrashScreen';
@@ -48,7 +50,7 @@ export default function App() {
   );
 }
 
-type Route = { name: 'home' } | { name: 'admin' } | { name: 'trash' } | { name: 'inbox' } | { name: 'payroll'; staffId: string | null } | { name: 'expenses' } | { name: 'soon'; tab: Tab } | { name: 'order'; draft: Draft | null };
+type Route = { name: 'home' } | { name: 'admin' } | { name: 'trash' } | { name: 'inbox' } | { name: 'payroll'; staffId: string | null } | { name: 'expenses' } | { name: 'purchases' } | { name: 'clients' } | { name: 'client'; id: string } | { name: 'soon'; tab: Tab } | { name: 'order'; draft: Draft | null };
 
 function Root() {
   const { t, mode } = useTheme();
@@ -58,6 +60,8 @@ function Root() {
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const [orderFocus, setOrderFocus] = useState<string | null>(null);
   const [focusFrom, setFocusFrom] = useState<Tab | null>(null);
+  /** Buyurtma mijoz sahifasidan ochilgan bo'lsa — "Orqaga" shu sahifaga qaytaradi */
+  const [orderBack, setOrderBack] = useState<Route | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [preset, setPreset] = useState<{ n: number; p: OrdersPreset | null }>({ n: 0, p: null });
@@ -110,7 +114,7 @@ function Root() {
   useEffect(() => onPushOpen(setPushTarget), []);
   useEffect(() => {
     if (!pushTarget || phase !== 'app' || locked || !access) return;
-    setPushTarget(null); setMenuOpen(false);
+    setPushTarget(null); setMenuOpen(false); setOrderBack(null);
     if (pushTarget.screen === 'payroll') { setOrderFocus(null); setRoute({ name: 'payroll', staffId: null }); }
     else if (pushTarget.orderId) { setFocusFrom('home'); setOrderFocus(pushTarget.orderId); setRoute({ name: 'soon', tab: 'orders' }); }
     else { setOrderFocus(null); setFocusFrom(null); setRoute({ name: 'soon', tab: 'orders' }); }
@@ -176,11 +180,18 @@ function Root() {
   }, []);
 
   const goTab = (tab: Tab) => {
-    setOrderFocus(null); setFocusFrom(null);
+    setOrderFocus(null); setFocusFrom(null); setOrderBack(null);
     if (tab === 'orders') setPreset((x) => ({ n: x.n + 1, p: null }));
     setRoute(tab === 'home' ? { name: 'home' } : tab === 'pay' ? { name: 'payroll', staffId: null } : { name: 'soon', tab });
   };
-  const openOrder = (from: Tab) => (id: string) => { setFocusFrom(from); setOrderFocus(id); setRoute({ name: 'soon', tab: 'orders' }); };
+  const openOrder = (from: Tab) => (id: string) => { setOrderBack(null); setFocusFrom(from); setOrderFocus(id); setRoute({ name: 'soon', tab: 'orders' }); };
+  const openClientOrder = (clientId: string) => (id: string) => { setOrderBack({ name: 'client', id: clientId }); setFocusFrom(null); setOrderFocus(id); setRoute({ name: 'soon', tab: 'orders' }); };
+  /** Ochiq buyurtmadan orqaga: mijoz sahifasiga, kelgan bo'limga yoki ro'yxatga */
+  const closeOrder = () => {
+    if (orderBack) { const b = orderBack; setOrderBack(null); setOrderFocus(null); setRoute(b); }
+    else if (focusFrom) goTab(focusFrom);
+    else setOrderFocus(null);
+  };
   backRef.current = () => {
     if (phase !== 'app' || locked || !access) return false;
     if (menuOpen) { setMenuOpen(false); return true; }
@@ -190,9 +201,10 @@ function Root() {
       setRoute(route.staffId && can(access, 'payroll.manage') ? { name: 'payroll', staffId: null } : { name: 'home' });
       return true;
     }
-    if (route.name === 'expenses' || route.name === 'admin' || route.name === 'trash' || route.name === 'inbox') { setRoute({ name: 'home' }); return true; }
+    if (route.name === 'client') { setRoute({ name: 'clients' }); return true; }
+    if (route.name === 'expenses' || route.name === 'purchases' || route.name === 'clients' || route.name === 'admin' || route.name === 'trash' || route.name === 'inbox') { setRoute({ name: 'home' }); return true; }
     if (route.name === 'soon') {
-      if (route.tab === 'orders' && orderFocus) { if (focusFrom) goTab(focusFrom); else setOrderFocus(null); }
+      if (route.tab === 'orders' && orderFocus) closeOrder();
       else goTab('home');
       return true;
     }
@@ -249,6 +261,8 @@ function Root() {
       <SettingsMenu visible={menuOpen} onClose={() => setMenuOpen(false)} access={access}
         onOpenAdmin={() => { setOrderFocus(null); setRoute({ name: 'admin' }); }} onSignOut={() => { void signOut(); }}
         onOpenExpenses={() => { setOrderFocus(null); setRoute({ name: 'expenses' }); }}
+        onOpenPurchases={() => { setOrderFocus(null); setRoute({ name: 'purchases' }); }}
+        onOpenClients={() => { setOrderFocus(null); setOrderBack(null); setRoute({ name: 'clients' }); }}
         onOpenPayroll={() => { setOrderFocus(null); setRoute({ name: 'payroll', staffId: null }); }}
         onOpenProfile={() => setProfileOpen(true)}
         onOpenTrash={() => { setOrderFocus(null); setRoute({ name: 'trash' }); }}
@@ -259,6 +273,18 @@ function Root() {
       ) : route.name === 'expenses' ? (
         <Screen title="Xarajatlar" tab="reports" onTab={goTab} onMenu={() => setMenuOpen(true)} onBack={() => setRoute({ name: 'home' })}>
           <ExpensesScreen access={access} />
+        </Screen>
+      ) : route.name === 'clients' ? (
+        <Screen title="Mijozlar" tab="home" onTab={goTab} onMenu={() => setMenuOpen(true)} onBack={() => setRoute({ name: 'home' })}>
+          <ClientsScreen onOpen={(id) => setRoute({ name: 'client', id })} />
+        </Screen>
+      ) : route.name === 'client' ? (
+        <Screen title="Mijoz" tab="home" onTab={goTab} onMenu={() => setMenuOpen(true)} onBack={() => setRoute({ name: 'clients' })}>
+          <ClientScreen key={route.id} id={route.id} access={access} onOpenOrder={openClientOrder(route.id)} />
+        </Screen>
+      ) : route.name === 'purchases' ? (
+        <Screen title="Xarid ro‘yxati" tab="home" onTab={goTab} onMenu={() => setMenuOpen(true)} onBack={() => setRoute({ name: 'home' })}>
+          <PurchasesScreen />
         </Screen>
       ) : route.name === 'payroll' ? (
         <Screen title={worker ? 'Mening ish haqim' : 'Ish haqi'} tab={worker ? 'pay' : 'home'} onTab={goTab} onMenu={() => setMenuOpen(true)}
@@ -279,7 +305,7 @@ function Root() {
         </Screen>
       ) : (
         <Screen title={route.name === 'soon' ? soonTitles[route.tab] : 'Lobar'} tab={tab} onTab={goTab} onMenu={() => setMenuOpen(true)}
-          onBack={route.name === 'soon' ? () => (route.tab === 'orders' && orderFocus ? (focusFrom ? goTab(focusFrom) : setOrderFocus(null)) : setRoute({ name: 'home' })) : undefined}>
+          onBack={route.name === 'soon' ? () => (route.tab === 'orders' && orderFocus ? closeOrder() : setRoute({ name: 'home' })) : undefined}>
           {route.name === 'home'
             ? <HomeScreen access={access} onNewOrder={(d) => setRoute({ name: 'order', draft: d })}
                 onOpenPayroll={() => setRoute({ name: 'payroll', staffId: null })} onOpenProfile={() => setProfileOpen(true)}
@@ -287,7 +313,7 @@ function Root() {
             : route.tab === 'catalog' && !worker
               ? <CatalogScreen access={access} />
               : route.tab === 'orders'
-              ? <OrdersScreen key={preset.n} preset={preset.p} access={access} focusId={orderFocus} setFocusId={(id) => (id === null && focusFrom ? goTab(focusFrom) : setOrderFocus(id))} onEdit={(d) => setRoute({ name: 'order', draft: d })} />
+              ? <OrdersScreen key={preset.n} preset={preset.p} access={access} focusId={orderFocus} setFocusId={(id) => (id === null ? closeOrder() : setOrderFocus(id))} onEdit={(d) => setRoute({ name: 'order', draft: d })} />
               : worker ? null : <ReportScreen access={access} onOpenOrder={openOrder('reports')} />}
         </Screen>
       )}

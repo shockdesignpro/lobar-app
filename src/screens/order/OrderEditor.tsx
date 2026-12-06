@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { type Access } from '../../lib/auth';
+import { can, type Access } from '../../lib/auth';
 import { useProducts } from '../../lib/catalog';
 import { fmtSom } from '../../lib/format';
 import { receiptFileName, receiptHtml } from '../../lib/receipt';
@@ -23,7 +23,7 @@ import { StepSummary } from './StepSummary';
 
 const TITLES = { 1: 'Yangi buyurtma', 2: 'Mahsulot va xizmatlar', 3: 'Hisobni tekshirish' } as const;
 
-export function OrderEditor({ initial, onExit }: { access: Access; initial: Draft | null; onExit: () => void }) {
+export function OrderEditor({ access, initial, onExit }: { access: Access; initial: Draft | null; onExit: () => void }) {
   const { t } = useTheme();
   const snack = useSnack();
   const { items } = useProducts();
@@ -220,7 +220,8 @@ export function OrderEditor({ initial, onExit }: { access: Access; initial: Draf
       </View>
 
       {!items ? <Loading /> : step === 1 ? (
-        <StepClient draft={draft} setDraft={setDraft} catalog={catalog} invalid={shownInvalid} onNewClient={newClient} />
+        <StepClient draft={draft} setDraft={setDraft} catalog={catalog} invalid={shownInvalid} onNewClient={newClient}
+          suggest={can(access, 'orders.view_all') && !draft.orderId} />
       ) : step === 2 ? (
         <StepServices draft={draft} setDraft={setDraft} catalog={catalog} target={target} macros={macros} usage={usage} invalid={shownInvalid}
           setTarget={(roomId, openingId) => setSel({ roomId, openingId })} />

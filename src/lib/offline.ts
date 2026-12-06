@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytes } from 'expo-crypto';
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
+import type { PurchaseOp } from './purchaseModel';
 import { checkConnection, supabase } from './supabase';
 
 // ---------------- Tarmoq holati ----------------
@@ -84,7 +85,8 @@ export type Op =
   | { kind: 'payment_cancel'; id: string; at: string }
   | { kind: 'step'; order_id: string; step: string; done: boolean }
   | { kind: 'archive'; order_id: string; on: boolean }
-  | { kind: 'assign'; order_id: string; staff_id: string; task: 'tikish' | 'ornatish'; on: boolean };
+  | { kind: 'assign'; order_id: string; staff_id: string; task: 'tikish' | 'ornatish'; on: boolean }
+  | PurchaseOp;
 export type Queued = Op & { qid: string; queuedAt: number; label: string };
 
 let outbox: Queued[] = [];
@@ -166,6 +168,24 @@ async function runOp(op: Op): Promise<RunResult> {
         const { error } = op.on
           ? await supabase.from('order_assignees').upsert({ order_id: op.order_id, staff_id: op.staff_id, task: op.task, deleted_at: null }, { onConflict: 'order_id,staff_id,task' })
           : await supabase.from('order_assignees').update({ deleted_at: new Date().toISOString() }).eq('order_id', op.order_id).eq('staff_id', op.staff_id).eq('task', op.task);
+        return fin(error);
+      }
+      // ---- Xarid ro'yxati ----
+      case 'purchase_mark': {
+        const { error } = await supabase.rpc('purchase_mark', { p_items: op.items, p_on: op.on });
+        return fin(error);
+      }
+      case 'purchase_save': {
+        const { error } = await supabase.from('purchase_list')
+          .upsert({ id: op.id, name: op.name, qty: op.qty, unit: op.unit, note: op.note }, { onConflict: 'id' });
+        return fin(error);
+      }
+      case 'purchase_done': {
+        const { error } = await supabase.from('purchase_list').update({ done_at: op.done ? op.at : null }).eq('id', op.id);
+        return fin(error);
+      }
+      case 'purchase_del': {
+        const { error } = await supabase.from('purchase_list').update({ deleted_at: new Date().toISOString() }).in('id', op.ids);
         return fin(error);
       }
     }
