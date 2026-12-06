@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, Text, View } from 'react-native';
 import { fmtN, fmtSom } from '../../lib/format';
 import {
   addRow, applyMacro, currentSectionSum, isCurrentRow, isRoomRow, openingLabel, removeRow, roomDimensions, roomHasGeneralRows,
@@ -11,6 +12,8 @@ import { useSnack } from '../../ui/SnackContext';
 import { useTheme } from '../../ui/ThemeContext';
 import { Select } from '../../ui/Select';
 import { NumberInput, priceText, SectionHeader, SoftButton } from './parts';
+import { macroPhotoUrl } from '../../lib/macros';
+import { MacroSlideshow } from '../MacroSlideshow';
 
 const META: Record<Section, { icon: IconName; title: string; add: string; total: string; color: 'teal' | 'amber' | 'purple' }> = {
   mahsulot: { icon: 'box', title: 'Xarajatlar', add: 'Mahsulot qo‘shish', total: 'Xarajatlar jami:', color: 'teal' },
@@ -25,6 +28,9 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
 }) {
   const { t } = useTheme();
   const snack = useSnack();
+  const [show, setShow] = useState<Macro | null>(null);
+  /** Har bo'limda "Tanlash"dan oxirgi tanlangan makros — faqat shuning rasmi ko'rinadi */
+  const [picked, setPicked] = useState<Partial<Record<Section, string>>>({});
   const room = draft.rooms.find((r) => r.id === target.roomId) ?? null;
   const hasUnassigned = draft.rows.some((r) => r.roomId == null);
   const roomOptions: { id: string | null; label: string }[] = [
@@ -95,12 +101,22 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
         return (
           <View key={section} style={{ gap: 8 }}>
             <SectionHeader icon={meta.icon} title={meta.title} right={macros.some((m) => m.section === section) ? (
-              <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-                {macros.filter((m) => m.section === section).map((m) => macroRows(m).length
-                  ? <SoftButton key={m.id} label={m.name} small icon="minus" warn onPress={() => undoMacro(m)} />
-                  : <SoftButton key={m.id} label={m.name} small onPress={() => runMacro(m)} />)}
+              <View style={{ width: 170 }}>
+                <Select compact accessibilityLabel={`${meta.title}: makros tanlash`} value="" placeholder="Tanlash"
+                  options={macros.filter((m) => m.section === section).map((m) => ({ key: m.id, label: macroRows(m).length ? `✓ ${m.name} — olib tashlash` : m.name }))}
+                  onChange={(id) => {
+                    const m = macros.find((x) => x.id === id);
+                    if (!m) return;
+                    if (macroRows(m).length) { undoMacro(m); setPicked((x) => (x[section] === m.id ? { ...x, [section]: undefined } : x)); }
+                    else { runMacro(m); setPicked((x) => ({ ...x, [section]: m.id })); }
+                  }} />
               </View>
             ) : undefined} />
+            {(() => {
+              // Tanlangan makros shu xona/pardaga qo'shilgan bo'lsagina ko'rinadi
+              const m = macros.find((x) => x.id === picked[section]);
+              return m && macroRows(m).length > 0 ? <MacroBanner m={m} onOpen={() => setShow(m)} /> : null;
+            })()}
             <Card style={{ gap: 10 }}>
               {!prods.length ? (
                 <Text style={{ fontSize: 14, color: t.muted }}>Bu bo‘limda mahsulot yo‘q.</Text>
@@ -155,8 +171,28 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
       {!draft.rows.some((r) => isRoomRow(r, target.roomId)) && draft.rooms.length > 0 && (
         <Text style={{ fontSize: 12, color: t.muted }}>Har bir xona uchun xarajatlarni yuqoridagi tanlovdan xonani almashtirib kiriting.</Text>
       )}
+      <MacroSlideshow title={show?.name ?? ''} photos={show?.photos ?? []} index={show ? 0 : null} onClose={() => setShow(null)} />
     </>
   );
 }
 
 const colHead = (color: string) => ({ fontSize: 12, color, fontWeight: '500' as const });
+
+/**
+ * Tanlangan makros: butun kenglikdagi tasma — rasm siqilmaydi (sig'magan qismi kesiladi),
+ * ustida 50% qora qatlam, o'rtada makros nomi katta harflar bilan. Bosilsa — to'liq rasmlar slaydshou.
+ */
+function MacroBanner({ m, onOpen }: { m: Macro; onOpen: () => void }) {
+  const { t } = useTheme();
+  const has = m.photos.length > 0;
+  return (
+    <Pressable disabled={!has} accessibilityRole={has ? 'imagebutton' : 'text'}
+      accessibilityLabel={has ? `${m.name}: rasmlar (${m.photos.length})` : m.name} onPress={onOpen}
+      style={({ pressed }) => ({ height: 44, borderRadius: 10, overflow: 'hidden', backgroundColor: has ? '#000000' : t.teal, opacity: pressed ? 0.85 : 1 })}>
+      {has && <Image source={{ uri: macroPhotoUrl(m.photos[0]) }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} resizeMode="cover" />}
+      <View style={{ flex: 1, backgroundColor: has ? 'rgba(0,0,0,0.5)' : 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
+        <Text style={{ color: '#ffffff', fontSize: 15, fontWeight: '800', letterSpacing: 1 }} numberOfLines={1}>{m.name.toLocaleUpperCase('uz')}</Text>
+      </View>
+    </Pressable>
+  );
+}

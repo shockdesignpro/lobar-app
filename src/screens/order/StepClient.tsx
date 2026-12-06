@@ -72,8 +72,16 @@ export function StepClient({ draft, setDraft, catalog, invalid, onNewClient, sug
       <SectionHeader icon="layout" title="Xona o‘lchamlari" />
 
       {draft.rooms.length === 0 && (
-        <Card><Text style={{ fontSize: 14, fontWeight: '700', color: t.text, textAlign: 'center' }}>Birinchi xonani qo‘shing</Text>
-          <Text style={{ fontSize: 12, color: t.muted, textAlign: 'center', marginTop: 4 }}>Deraza yoki eshik o‘lchamlarini alohida saqlang.</Text></Card>
+        // Birinchi xona: kartaning o'zi tugma (yashil ramka, plyus); pastdagi "Xona qo'shish" — keyingi xonalar uchun
+        <Pressable accessibilityRole="button" accessibilityLabel="Birinchi xonani qo‘shish" onPress={() => setDraft((d) => addRoom(d, newId))}
+          style={({ pressed }) => ({ borderRadius: 15, borderWidth: 1.5, borderColor: t.teal, backgroundColor: t.card, paddingVertical: 18, paddingHorizontal: 16,
+            alignItems: 'center', gap: 6, opacity: pressed ? 0.85 : 1 })}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.tealLight, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="plus" color={t.teal} size={22} strokeWidth={2.2} />
+          </View>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: t.text, textAlign: 'center' }}>Birinchi xonani qo‘shing</Text>
+          <Text style={{ fontSize: 12, color: t.muted, textAlign: 'center' }}>Deraza yoki eshik o‘lchamlarini alohida saqlang.</Text>
+        </Pressable>
       )}
 
       {draft.rooms.map((room, idx) => (
@@ -139,7 +147,7 @@ export function StepClient({ draft, setDraft, catalog, invalid, onNewClient, sug
         </Card>
       ))}
 
-      <SoftButton label="Xona qo‘shish" style={{ minHeight: 50 }} onPress={() => setDraft((d) => addRoom(d, newId))} />
+      {draft.rooms.length > 0 && <SoftButton label="Xona qo‘shish" style={{ minHeight: 50 }} onPress={() => setDraft((d) => addRoom(d, newId))} />}
       <Text style={{ fontSize: 12, color: t.muted, lineHeight: 17 }}>O‘lchamlarni metrda kiriting. Eni tikish va o‘rnatish hisobiga avtomatik o‘tadi.</Text>
 
       <SectionHeader icon="image" title="Andozalar" />

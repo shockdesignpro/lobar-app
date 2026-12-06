@@ -50,11 +50,16 @@ export async function bumpUsage(productIds: string[]) {
 }
 
 // ---- Makroslar ----
-export type Macro = { id: string; name: string; section: Section; product_ids: string[] };
+export type Macro = { id: string; name: string; section: Section; product_ids: string[]; /** Storage: macro-photos/<fayl> */ photos: string[] };
 export async function loadMacros(): Promise<Macro[]> {
-  const { data, error } = await supabase.from('macros').select('id, kind, name, section, product_ids').is('deleted_at', null).order('sort_order');
-  let list = ((data as (Macro & { section?: Section })[] | null) ?? []).map((m) => ({ id: m.id, name: m.name, section: m.section ?? 'mahsulot', product_ids: m.product_ids ?? [] }));
-  if (error) list = (await cacheGet<Macro[]>('macros')) ?? [];
+  const q = (c: string) => supabase.from('macros').select(c).is('deleted_at', null).order('sort_order');
+  let { data, error } = await q('id, kind, name, section, product_ids, photos');
+  // 0025 SQL hali Run qilinmagan bo'lsa — rasmsiz
+  if (error && /photos/.test(error.message)) ({ data, error } = await q('id, kind, name, section, product_ids'));
+  let list = ((data as unknown as (Partial<Macro> & { id: string; name: string })[] | null) ?? []).map((m) => ({
+    id: m.id, name: m.name, section: m.section ?? 'mahsulot', product_ids: m.product_ids ?? [], photos: m.photos ?? [],
+  }));
+  if (error) list = ((await cacheGet<Macro[]>('macros')) ?? []).map((m) => ({ ...m, photos: m.photos ?? [] }));
   else void cacheSet('macros', list);
   return list;
 }
