@@ -125,6 +125,12 @@ export function StepClient({ draft, setDraft, catalog, invalid, onNewClient, sug
                     invalid={invalid === `opening:${o.id}:width`}
                     onChangeText={(v) => setDraft((d) => updateOpening(d, room.id, o.id, 'width', v, catalog, newId))} />
                 </View>
+                <View style={{ flex: 1 }}>
+                  <Label>Ichi · m</Label>
+                  <Input accessibilityLabel={`${openingLabel(room.openings, oi)} ichi (ixtiyoriy)`} placeholder="0.00" keyboardType="decimal-pad" value={o.depth ?? ''}
+                    invalid={invalid === `opening:${o.id}:depth`}
+                    onChangeText={(v) => setDraft((d) => updateOpening(d, room.id, o.id, 'depth', v, catalog, newId))} />
+                </View>
               </View>
               <View style={{ flexDirection: 'row', gap: 8, flex: wide ? 1 : undefined }}>
                 <View style={{ flex: 1 }}>

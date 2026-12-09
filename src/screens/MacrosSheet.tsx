@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { Product } from '../lib/catalog';
 import { fmtN } from '../lib/format';
-import { moveItem } from '../lib/listMove';
 import { deleteMacro, isSavedMacro, macroPhotoUrl, saveMacro, saveMacroOrder } from '../lib/macros';
 import { loadMacros, type Macro } from '../lib/order/draft';
 import type { Section } from '../lib/order/model';
@@ -16,6 +15,7 @@ import { Icon } from '../ui/Icon';
 import { Select } from '../ui/Select';
 import { useTheme } from '../ui/ThemeContext';
 import { Input } from './order/parts';
+import { DragList } from '../ui/DragList';
 import { MacroSlideshow } from './MacroSlideshow';
 
 const SECTIONS: { key: Section; label: string }[] = [
@@ -56,8 +56,7 @@ export function MacrosSheet({ visible, onClose, products }: { visible: boolean; 
         <MacroList macros={macros} products={products} msg={msg}
           onOpen={(m) => { setMsg(null); setEdit(m); }}
           onNew={() => { setMsg(null); setEdit({ id: `new-${++tmp}`, name: '', section: 'mahsulot', product_ids: [], photos: [] }); }}
-          onMove={async (i, dir) => {
-            const next = moveItem(macros, i, dir);
+          onReorder={async (next) => {
             setMacros(next);
             const e = await saveMacroOrder(next.map((m) => m.id));
             if (e) { setMsg({ tone: 'error', text: e }); void reload(); }
@@ -67,9 +66,9 @@ export function MacrosSheet({ visible, onClose, products }: { visible: boolean; 
   );
 }
 
-function MacroList({ macros, products, msg, onOpen, onNew, onMove }: {
+function MacroList({ macros, products, msg, onOpen, onNew, onReorder }: {
   macros: Macro[]; products: Product[]; msg: { tone: 'ok' | 'error'; text: string } | null;
-  onOpen: (m: Macro) => void; onNew: () => void; onMove: (i: number, dir: -1 | 1) => void;
+  onOpen: (m: Macro) => void; onNew: () => void; onReorder: (next: Macro[]) => void;
 }) {
   const { t } = useTheme();
   const tone = useTone();
@@ -77,7 +76,7 @@ function MacroList({ macros, products, msg, onOpen, onNew, onMove }: {
     <>
       <Button label="Yangi makros" icon="plus" onPress={onNew} />
       <Text style={{ fontSize: 13, color: t.muted, lineHeight: 19 }}>
-        Makros — tayyor to‘plam. Buyurtma kiritayotganda bo‘lim yonidagi tugma bosilsa, shu mahsulotlar miqdori bo‘sh holda qo‘shiladi. Tahrirlash uchun makrosni bosing.
+        Makros — tayyor to‘plam. Buyurtma kiritayotganda bo‘lim yonidagi tugma bosilsa, shu mahsulotlar miqdori bo‘sh holda qo‘shiladi. Tahrirlash uchun makrosni bosing, tartibini o‘zgartirish uchun bosib turib suring.
       </Text>
       {msg && <Note tone={msg.tone}>{msg.text}</Note>}
       {macros.length === 0 ? (
@@ -87,14 +86,14 @@ function MacroList({ macros, products, msg, onOpen, onNew, onMove }: {
           <Text style={{ fontSize: 12, color: t.muted }}>“Yangi makros” tugmasi bilan birinchisini qo‘shing.</Text>
         </View>
       ) : (
-        <View style={{ borderRadius: 14, borderWidth: 1, borderColor: t.border, overflow: 'hidden' }}>
-          {macros.map((m, i) => {
+        <DragList items={macros} keyOf={(m) => m.id} gap={8} onPress={onOpen} onReorder={onReorder}
+          renderItem={(m, _i, up) => {
             const count = m.product_ids.filter((id) => products.some((p) => p.id === id)).length;
             return (
-              <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', borderTopWidth: i ? 1 : 0, borderTopColor: t.divider, backgroundColor: t.card }}>
+              <View accessibilityRole="button" accessibilityLabel={`${m.name} — tahrirlash; tartib uchun bosib turing`}
+                style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: up ? t.teal : t.border, backgroundColor: t.card, overflow: 'hidden' }}>
                 <View style={{ width: 4, alignSelf: 'stretch', backgroundColor: tone(m.section) }} />
-                <Pressable accessibilityRole="button" accessibilityLabel={`${m.name} — tahrirlash`} onPress={() => onOpen(m)}
-                  style={({ pressed }) => ({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10, paddingVertical: 10, opacity: pressed ? 0.85 : 1 })}>
+                <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingVertical: 10 }}>
                   <View style={{ width: 44, height: 44, borderRadius: 10, overflow: 'hidden', backgroundColor: t.greyLight, alignItems: 'center', justifyContent: 'center' }}>
                     {m.photos[0] ? <Image source={{ uri: macroPhotoUrl(m.photos[0]) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
                       : <Icon name="zap" color={tone(m.section)} size={20} />}
@@ -104,32 +103,14 @@ function MacroList({ macros, products, msg, onOpen, onNew, onMove }: {
                     <Text style={{ fontSize: 12, color: t.muted }} numberOfLines={1}>{sectionLabel(m.section)} · {count} ta {m.section === 'mahsulot' ? 'mahsulot' : 'xizmat'}</Text>
                     {m.photos.length > 0 && <Text style={{ fontSize: 12, color: t.muted }} numberOfLines={1}>{m.photos.length} ta rasm</Text>}
                   </View>
-                </Pressable>
-                <MoveButtons i={i} n={macros.length} label={m.name} onMove={(dir) => onMove(i, dir)} />
+                  <Icon name="chevron" color={t.muted} size={18} />
+                </View>
               </View>
             );
-          })}
-        </View>
+          }} />
       )}
     </>
   );
-}
-
-/** Tepaga / pastga tugmalari */
-function MoveButtons({ i, n, label, onMove, small }: { i: number; n: number; label: string; onMove: (dir: -1 | 1) => void; small?: boolean }) {
-  const { t } = useTheme();
-  const size = small ? 34 : 38;
-  const btn = (dir: -1 | 1) => {
-    const off = dir === -1 ? i === 0 : i === n - 1;
-    return (
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${dir === -1 ? 'tepaga' : 'pastga'}`} accessibilityState={{ disabled: off }}
-        disabled={off} onPress={() => onMove(dir)}
-        style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.25 : 1 }}>
-        <View style={{ transform: [{ rotate: dir === -1 ? '-90deg' : '90deg' }] }}><Icon name="chevron" color={t.teal} size={18} strokeWidth={2.2} /></View>
-      </Pressable>
-    );
-  };
-  return <View style={{ flexDirection: 'row' }}>{btn(-1)}{btn(1)}</View>;
 }
 
 type Saved = { id: string | null; photos: string[]; key: string };
@@ -193,10 +174,6 @@ function MacroEditor({ initial, products, position, flushRef, onDone }: {
     // Boshqa bo'limga o'tganda, u bo'limga tegishli bo'lmagan mahsulotlar olib tashlanadi
     setM((x) => ({ ...x, section: s, product_ids: x.product_ids.filter((id) => products.find((p) => p.id === id)?.section === s) }));
   };
-  const moveProduct = (id: string, dir: -1 | 1) => setM((x) => {
-    const ids = x.product_ids.filter((pid) => pool.some((p) => p.id === pid));
-    return { ...x, product_ids: moveItem(ids, ids.indexOf(id), dir) };
-  });
   const addPhotos = (source: 'library' | 'camera') => {
     pickPhotos(source).then((list) => { if (list.length) setM((x) => ({ ...x, photos: [...x.photos, ...list] })); })
       .catch((e) => setStatus({ tone: 'error', text: e instanceof Error ? e.message : 'Rasm olinmadi' }));
@@ -226,27 +203,29 @@ function MacroEditor({ initial, products, position, flushRef, onDone }: {
       </View>
 
       <Text style={{ fontSize: 14, fontWeight: '800', color: t.text, marginTop: 4 }}>{m.section === 'mahsulot' ? 'Mahsulotlar' : 'Xizmatlar'}</Text>
-      <View style={{ borderRadius: 10, backgroundColor: t.input, overflow: 'hidden' }}>
-        {attached.length === 0 ? (
-          <Text style={{ fontSize: 13, color: t.muted, padding: 12 }}>Hali qo‘shilmagan</Text>
-        ) : attached.map((p, j) => (
-          <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, minHeight: 48, borderTopWidth: j ? 1 : 0, borderTopColor: t.divider }}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#ffffff', fontSize: 11, fontWeight: '800' }}>{j + 1}</Text>
+      {attached.length === 0 ? (
+        <View style={{ borderRadius: 10, backgroundColor: t.input }}><Text style={{ fontSize: 13, color: t.muted, padding: 12 }}>Hali qo‘shilmagan</Text></View>
+      ) : (
+        <DragList items={attached} keyOf={(p) => p.id} gap={6}
+          onReorder={(next) => setM((x) => ({ ...x, product_ids: next.map((p) => p.id) }))}
+          renderItem={(p, j, up) => (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, minHeight: 48, borderRadius: 10,
+              backgroundColor: up ? t.card : t.input, borderWidth: 1, borderColor: up ? color : 'transparent' }}>
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#ffffff', fontSize: 11, fontWeight: '800' }}>{j + 1}</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 14, fontWeight: '600', color: t.text }} numberOfLines={1}>{p.name}</Text>
+                <Text style={{ fontSize: 11, color: t.muted }}>{fmtN(p.price)} so‘m / {p.unit}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}ni olib tashlash`}
+                onPress={() => setM((x) => ({ ...x, product_ids: x.product_ids.filter((id) => id !== p.id) }))}
+                style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="close" color={t.muted} size={16} />
+              </Pressable>
             </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={{ fontSize: 14, fontWeight: '600', color: t.text }} numberOfLines={1}>{p.name}</Text>
-              <Text style={{ fontSize: 11, color: t.muted }}>{fmtN(p.price)} so‘m / {p.unit}</Text>
-            </View>
-            <MoveButtons small i={j} n={attached.length} label={p.name} onMove={(dir) => moveProduct(p.id, dir)} />
-            <Pressable accessibilityRole="button" accessibilityLabel={`${p.name}ni olib tashlash`}
-              onPress={() => setM((x) => ({ ...x, product_ids: x.product_ids.filter((id) => id !== p.id) }))}
-              style={{ width: 36, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="close" color={t.muted} size={16} />
-            </Pressable>
-          </View>
-        ))}
-      </View>
+          )} />
+      )}
       {free.length > 0 ? (
         <Select accessibilityLabel="Qo‘shish" value="" placeholder={`+ ${m.section === 'mahsulot' ? 'Mahsulot' : 'Xizmat'} qo‘shish`}
           options={free.map((p) => ({ key: p.id, label: p.name }))} onChange={(id) => setM((x) => ({ ...x, product_ids: [...x.product_ids, id] }))} />

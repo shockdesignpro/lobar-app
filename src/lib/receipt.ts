@@ -36,7 +36,7 @@ export function rowsByCurtain(rows: Row[], curtains: Opening[], label: (curtains
 }
 
 function rowsHtml(rows: Row[], curtains: Opening[]) {
-  const line = (r: Row) => `<div class="room-item"><span>${esc(r.productName)}</span><span>${fmtN(r.price)}</span><span>×${esc(mqText(r.qty))}</span><strong>${fmtN((r.qty ?? 0) * r.price)}</strong></div>`;
+  const line = (r: Row) => `<div class="room-item"><span>${esc(r.productName)}</span><span>${fmtN(r.price ?? 0)}</span><span>×${esc(mqText(r.qty))}</span><strong>${fmtN((r.qty ?? 0) * (r.price ?? 0))}</strong></div>`;
   return rowsByCurtain(rows, curtains).map((g) => `${g.label ? `<div class="room-subhead">${g.label}</div>` : ''}${g.rows.map(line).join('')}`).join('');
 }
 
@@ -69,7 +69,7 @@ export function receiptHtml(d: Draft, meta: ReceiptMeta): string {
   const rooms = groups.map((g, i) => {
     const curtains = g.room ? g.room.openings : [];
     return `<section class="rcpt-room-group"><h3>${i + 1}. ${esc(g.name)}${g.room ? ` — ${curtains.length} ta parda` : ''}</h3>`
-      + curtains.map((c, j) => `<div class="room-dimension"><span>${curtainLabel(curtains, j)} <em>(${esc(c.rail)}, ${esc(c.color)})</em></span><strong>${esc(c.height)} × ${esc(c.width)} m</strong></div>`).join('')
+      + curtains.map((c, j) => `<div class="room-dimension"><span>${curtainLabel(curtains, j)} <em>(${esc(c.rail)}, ${esc(c.color)})</em></span><strong>${esc(c.height)} × ${esc(c.width)} m${(c.depth ?? '').trim() ? `, ichi ${esc(c.depth ?? '')} m` : ''}</strong></div>`).join('')
       + (['mahsulot', 'tikish', 'ustanovka'] as Section[]).map((s) => `<div class="room-category category-${s}"><span>${titles[s]}</span><strong>${fmt(g.sums[s])}</strong></div>${rowsHtml(g.rows[s], curtains)}`).join('')
       + `<div class="room-grand"><span>JAMI:</span><strong>${fmt(g.grand)}</strong></div></section>`;
   }).join('');

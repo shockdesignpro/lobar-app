@@ -26,6 +26,9 @@ export async function makeReceiptImage(innerHtml: string, fileName: string): Pro
 }
 
 export async function downloadReceipt(img: ReceiptImage): Promise<boolean> {
+  // iPhone/iPad (ayniqsa bosh ekrandagi PWA): fayl yuklab olinmaydi — ulashish oynasi ochiladi,
+  // u yerda "Rasmni saqlash" bosilsa chek galereyaga tushadi
+  if (isIOS()) return shareReceipt(img);
   const a = document.createElement('a');
   a.download = img.fileName; a.href = img.uri; a.click();
   return true;

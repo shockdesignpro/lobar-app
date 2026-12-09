@@ -92,13 +92,13 @@ export async function saveDraftToServer(d: Draft, catalog: CatalogItem[], existi
     rooms: d.rooms.map((r, i) => ({
       id: r.id, name: r.name, sort_order: i,
       openings: r.openings.map((o, j) => ({
-        id: o.id, kind: o.kind, height: o.height, width: o.width, rail_type: o.rail, color: o.color, auto_off: o.autoOff ?? {}, sort_order: j,
+        id: o.id, kind: o.kind, height: o.height, width: o.width, depth: o.depth ?? '', rail_type: o.rail, color: o.color, auto_off: o.autoOff ?? {}, sort_order: j,
       })),
     })),
     items: d.rows.map((row, i) => ({
       id: row.id, room_id: row.roomId, opening_id: row.openingId ?? row.linkOpening, section: row.section,
       product_id: catalog.some((p) => p.id === row.productId) ? row.productId : null,
-      product_name: row.productName, unit: row.unit, quantity: row.qty ?? 0, unit_price: row.price,
+      product_name: row.productName, unit: row.unit, quantity: row.qty ?? 0, unit_price: row.price ?? 0,
       linked_from_width: !!row.linkOpening, auto_sync: row.autoSync, sort_order: i,
     })),
   };

@@ -19,6 +19,8 @@ export type Opening = {
   kind: 'deraza' | 'eshik';
   height: string; // bo'yi (kiritilgan matn, masalan "2,6")
   width: string;  // eni
+  /** ichi (ixtiyoriy; hisobga ta'sir qilmaydi — chek va buyurtma sahifasida ko'rinadi) */
+  depth?: string;
   rail: string;   // karniz turi
   color: string;  // rangi
   /** "Eni"dan yaratilgan qator qo'lda o'chirilgan bo'lsa, qayta yaratilmaydi */
@@ -32,7 +34,8 @@ export type Row = {
   productId: string | null;
   productName: string;
   unit: string;
-  price: number;
+  /** Xarajatlar (mahsulot) narxi har buyurtmada qo'lda yoziladi: null = hali yozilmagan (katalog narxi xira ko'rinadi) */
+  price: number | null;
   qty: number | null;       // bo'sh bo'lishi mumkin
   roomId: string | null;    // null = umumiy (xonaga biriktirilmagan)
   /** Makros orqali qo'shilgan bo'lsa — makros id ("−Makros" bosilganda shu qatorlar olib tashlanadi) */
@@ -146,7 +149,7 @@ export function removeOpening(d: Draft, roomId: string, openingId: string): Draf
 }
 
 /** Deraza maydoni o'zgardi. "Eni" o'zgarsa tikish va o'rnatish qatorlari avtomatik yangilanadi/yaratiladi. */
-export function updateOpening(d: Draft, roomId: string, openingId: string, field: 'height' | 'width' | 'rail' | 'color', value: string, catalog: CatalogItem[], newId: NewId): Draft {
+export function updateOpening(d: Draft, roomId: string, openingId: string, field: 'height' | 'width' | 'depth' | 'rail' | 'color', value: string, catalog: CatalogItem[], newId: NewId): Draft {
   let next: Draft = {
     ...d,
     rooms: d.rooms.map((r) => (r.id === roomId ? { ...r, openings: r.openings.map((o) => (o.id === openingId ? { ...o, [field]: value } : o)) } : r)),
@@ -217,7 +220,7 @@ export function addRow(d: Draft, section: Section, catalog: CatalogItem[], targe
     || (section === 'mahsulot' ? prods.find((p) => p.name.trim().toLocaleLowerCase() === 'material') : undefined)
     || prods[0];
   const row: Row = {
-    id: newId(), section, productId: initial.id, productName: initial.name, unit: initial.unit, price: initial.price,
+    id: newId(), section, productId: initial.id, productName: initial.name, unit: initial.unit, price: startPrice(section, initial),
     qty: null, roomId: target.roomId, openingId: target.openingId, linkOpening: null, autoSync: false,
   };
   return { ...d, rows: [...d.rows, row] };
@@ -237,9 +240,9 @@ export function removeRow(d: Draft, rowId: string): Draft {
 }
 
 export function setRowProduct(d: Draft, rowId: string, p: CatalogItem): Draft {
-  return { ...d, rows: d.rows.map((r) => (r.id === rowId ? { ...r, productId: p.id, productName: p.name, unit: p.unit, price: p.price } : r)) };
+  return { ...d, rows: d.rows.map((r) => (r.id === rowId ? { ...r, productId: p.id, productName: p.name, unit: p.unit, price: startPrice(r.section, p) } : r)) };
 }
-export function setRowPrice(d: Draft, rowId: string, price: number): Draft {
+export function setRowPrice(d: Draft, rowId: string, price: number | null): Draft {
   return { ...d, rows: d.rows.map((r) => (r.id === rowId ? { ...r, price } : r)) };
 }
 /** Miqdor qo'lda o'zgartirilsa, "eni" bilan sinxronlash to'xtaydi */
@@ -250,14 +253,17 @@ export function setRowQty(d: Draft, rowId: string, qty: number | null): Draft {
 /** Makros: mahsulotlarni miqdori bo'sh holda tanlangan xona/derazaga qo'shadi */
 export function applyMacro(d: Draft, products: CatalogItem[], target: CostTarget, newId: NewId, section: Section = 'mahsulot', macroId?: string): Draft {
   const rows: Row[] = products.map((p) => ({
-    id: newId(), section, productId: p.id, productName: p.name, unit: p.unit, price: p.price,
+    id: newId(), section, productId: p.id, productName: p.name, unit: p.unit, price: startPrice(section, p),
     qty: null, roomId: target.roomId, openingId: target.openingId, linkOpening: null, autoSync: false, macroId,
   }));
   return { ...d, rows: [...d.rows, ...rows] };
 }
 
+/** Yangi qator narxi: Xarajatlar (mahsulot) — bo'sh (qo'lda yoziladi), xizmatlar — katalog narxi */
+export const startPrice = (section: Section, p: CatalogItem): number | null => (section === 'mahsulot' ? null : p.price);
+
 // ---- Summalar ----
-export const rowSum = (r: Row) => (r.qty ?? 0) * r.price;
+export const rowSum = (r: Row) => (r.qty ?? 0) * (r.price ?? 0);
 export const sectionSum = (d: Draft, s: Section) => d.rows.filter((r) => r.section === s).reduce((n, r) => n + rowSum(r), 0);
 export function totals(d: Draft) {
   const m = sectionSum(d, 'mahsulot'), t = sectionSum(d, 'tikish'), u = sectionSum(d, 'ustanovka');
@@ -301,8 +307,12 @@ export function validateCustomer(d: Draft): Problem | null {
   if (!d.client.name.trim()) return { field: 'name', message: 'Mijoz ismini kiriting' };
   if (!d.client.address.trim()) return { field: 'address', message: 'Mijoz manzilini kiriting' };
   if (!phoneComplete(d.client.phone)) return { field: 'phone', message: 'Telefon raqamini to‘liq kiriting: +998 va 9 ta raqam' };
-  for (const r of d.rooms) for (const o of r.openings) for (const key of ['height', 'width'] as const) {
-    if (!(parseMq(o[key]) > 0)) return { field: `opening:${o.id}:${key}`, message: 'Qo‘shilgan xonadagi bo‘yi va enini to‘liq kiriting' };
+  for (const r of d.rooms) for (const o of r.openings) {
+    for (const key of ['height', 'width'] as const) {
+      if (!(parseMq(o[key]) > 0)) return { field: `opening:${o.id}:${key}`, message: 'Qo‘shilgan xonadagi bo‘yi va enini to‘liq kiriting' };
+    }
+    // "Ichi" ixtiyoriy: bo'sh bo'lsa ham o'tadi, yozilgan bo'lsa — son bo'lishi kerak
+    if ((o.depth ?? '').trim() && !(parseMq(o.depth ?? '') > 0)) return { field: `opening:${o.id}:depth`, message: '“Ichi” o‘lchamini to‘g‘ri kiriting yoki bo‘sh qoldiring' };
   }
   return null;
 }
@@ -326,8 +336,9 @@ export function validateServices(d: Draft, catalog: CatalogItem[]): Problem | nu
   if (!d.rows.length) return { field: 'rows', message: 'Kamida bitta mahsulot yoki xizmat qo‘shing' };
   for (const row of d.rows) {
     const known = !!row.productId && catalog.some((p) => p.id === row.productId);
+    if (known && row.price == null) return { field: `row:${row.id}`, message: `“${row.productName}” uchun narxni kiriting: ${rowPlace(d, row)}` };
     if (known && (row.qty == null || !(Number(row.qty) > 0))) return { field: `row:${row.id}`, message: `“${row.productName}” uchun miqdorni kiriting: ${rowPlace(d, row)}` };
-    if (!known || !Number.isFinite(row.price) || row.price < 0) return { field: `row:${row.id}`, message: `Mahsulot, narx va miqdorni tekshiring: ${rowPlace(d, row)}` };
+    if (!known || row.price == null || !Number.isFinite(row.price) || row.price < 0) return { field: `row:${row.id}`, message: `Mahsulot, narx va miqdorni tekshiring: ${rowPlace(d, row)}` };
   }
   if (totals(d).grand <= 0) return { field: 'rows', message: 'Hisob jami 0 so‘m. Narx va miqdorlarni tekshiring' };
   return null;

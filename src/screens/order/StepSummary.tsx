@@ -65,9 +65,9 @@ export function StepSummary({ draft }: { draft: Draft }) {
                       <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text style={{ fontSize: 13, color: t.text }}>{r.productName}</Text>
-                          <Text style={{ fontSize: 11, color: t.muted }}>{fmtN(r.price)} × {mqText(r.qty)}</Text>
+                          <Text style={{ fontSize: 11, color: t.muted }}>{fmtN(r.price ?? 0)} × {mqText(r.qty)}</Text>
                         </View>
-                        <Text style={{ fontSize: 13, fontWeight: '700', color: t.text }}>{fmtSom((r.qty ?? 0) * r.price)}</Text>
+                        <Text style={{ fontSize: 13, fontWeight: '700', color: t.text }}>{fmtSom((r.qty ?? 0) * (r.price ?? 0))}</Text>
                       </View>
                     )) : <Text style={{ fontSize: 12, color: t.muted }}>Kiritilmagan</Text>}
                   </View>

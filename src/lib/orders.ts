@@ -341,24 +341,32 @@ export async function loadOrderDraft(o: OrderListItem, fullAccess: boolean): Pro
   }
 }
 
+/** Xonalar va deraza/eshiklar ("ichi" — 0026 SQL'dan keyin; Run qilinmagan bo'lsa usiz) */
+async function fetchRooms(orderId: string) {
+  const q = (cols: string) => supabase.from('rooms').select(`id, name, sort_order, openings(${cols})`).eq('order_id', orderId).is('deleted_at', null).order('sort_order');
+  const base = 'id, kind, height, width, rail_type, color, auto_off, sort_order, deleted_at';
+  const r = await q(`${base}, depth`);
+  return r.error && /depth/.test(r.error.message) ? q(base) : r;
+}
+
 async function fetchOrderDraft(o: OrderListItem, fullAccess: boolean): Promise<Draft> {
   const [rooms, items] = await Promise.all([
-    supabase.from('rooms').select('id, name, sort_order, openings(id, kind, height, width, rail_type, color, auto_off, sort_order, deleted_at)').eq('order_id', o.id).is('deleted_at', null).order('sort_order'),
+    fetchRooms(o.id),
     fullAccess
       ? supabase.from('order_items').select('id, section, product_id, product_name, unit, quantity, unit_price, room_id, opening_id, linked_from_width, auto_sync, sort_order').eq('order_id', o.id).is('deleted_at', null).order('sort_order')
       : supabase.from('work_items').select('id, section, product_name, unit, quantity, room_id, opening_id').eq('order_id', o.id),
   ]);
   if (rooms.error) throw rooms.error;
   if (items.error) throw items.error;
-  type DbRoom = { id: string; name: string; openings: { id: string; kind: 'deraza' | 'eshik'; height: string | null; width: string | null; rail_type: string | null; color: string | null; auto_off: Partial<Record<Section, boolean>> | null; sort_order: number; deleted_at: string | null }[] };
+  type DbRoom = { id: string; name: string; openings: { id: string; kind: 'deraza' | 'eshik'; height: string | null; width: string | null; depth?: string | null; rail_type: string | null; color: string | null; auto_off: Partial<Record<Section, boolean>> | null; sort_order: number; deleted_at: string | null }[] };
   const d = emptyDraft();
   d.orderId = o.id;
   d.client = { name: o.client_name, address: o.client_address ?? '', phone: o.client_phone ?? '+998', readyDate: o.ready_date ?? '' };
   d.photos = o.photos.map((path, i) => ({ path, uri: '', caption: o.photo_captions[i] ?? '' }));
-  d.rooms = ((rooms.data ?? []) as DbRoom[]).map((r) => ({
+  d.rooms = ((rooms.data ?? []) as unknown as DbRoom[]).map((r) => ({
     id: r.id, name: r.name,
     openings: r.openings.filter((x) => !x.deleted_at).sort((a, b) => a.sort_order - b.sort_order).map((x) => ({
-      id: x.id, kind: x.kind, height: x.height ?? '', width: x.width ?? '', rail: x.rail_type ?? 'Truba', color: x.color ?? 'Oq', autoOff: x.auto_off ?? {},
+      id: x.id, kind: x.kind, height: x.height ?? '', width: x.width ?? '', depth: x.depth ?? '', rail: x.rail_type ?? 'Truba', color: x.color ?? 'Oq', autoOff: x.auto_off ?? {},
     })),
   }));
   d.rows = ((items.data ?? []) as DbItem[]).map((i): Row => ({

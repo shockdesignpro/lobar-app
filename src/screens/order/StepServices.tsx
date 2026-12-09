@@ -141,11 +141,15 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
                             options={prods.map((p) => ({ key: p.id, label: p.name }))}
                             onChange={(id) => { const p = prods.find((x) => x.id === id); if (p) setDraft((d) => setRowProduct(d, row.id, p)); }} />
                         </View>
+                        {/* Xarajatlar: narx qo'lda yoziladi — katalog narxi xira yozuv bo'lib turadi */}
                         <NumberInput accessibilityLabel={`${row.productName} narxi`} value={row.price} format={priceText} money
-                          onValue={(v) => setDraft((d) => setRowPrice(d, row.id, v ?? 0))}
+                          allowEmpty={section === 'mahsulot'}
+                          placeholder={section === 'mahsulot' ? priceText(prods.find((p) => p.id === row.productId)?.price ?? null) : undefined}
+                          invalid={invalid === `row:${row.id}` && known && row.price == null}
+                          onValue={(v) => setDraft((d) => setRowPrice(d, row.id, section === 'mahsulot' ? v : (v ?? 0)))}
                           style={{ flex: 1.3, textAlign: 'center', fontSize: 14, paddingHorizontal: 2 }} />
                         <NumberInput accessibilityLabel={`${row.productName} miqdori`} value={row.qty} allowEmpty placeholder="1"
-                          invalid={invalid === `row:${row.id}` && known}
+                          invalid={invalid === `row:${row.id}` && known && row.price != null}
                           onValue={(v) => setDraft((d) => setRowQty(d, row.id, v))}
                           style={{ flex: 0.85, textAlign: 'center', fontSize: 14, paddingHorizontal: 2 }} />
                         <Text style={{ flex: 1.45, minWidth: 0, textAlign: 'center', fontSize: 12.5, fontWeight: '700', color: t.text }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{fmtN(rowSum(row))}</Text>

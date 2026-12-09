@@ -60,7 +60,7 @@ function RoomsDetails({ draft, showMoney }: { draft: Draft; showMoney: boolean }
                 {g.room?.openings.map((c, j) => (
                   <View key={c.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: t.divider }}>
                     <Text style={{ flex: 1, fontSize: 13, color: t.text }}>{openingLabel(g.room!.openings, j)} <Text style={{ color: t.muted }}>({c.rail}, {c.color})</Text></Text>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: t.text }}>{c.height} × {c.width} m</Text>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: t.text }}>{c.height} × {c.width} m{(c.depth ?? '').trim() ? `, ichi ${c.depth} m` : ''}</Text>
                   </View>
                 ))}
                 {(['mahsulot', 'tikish', 'ustanovka'] as Section[]).map((s, i) => g.rows[s].length ? (
@@ -77,9 +77,9 @@ function RoomsDetails({ draft, showMoney }: { draft: Draft; showMoney: boolean }
                         {cg.rows.map((r) => (
                           <View key={r.id} style={{ flexDirection: 'row', gap: 6, paddingVertical: 5, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.divider }}>
                             <Text style={{ flex: 1, fontSize: 12, color: t.text }}>{r.productName}</Text>
-                            {showMoney && <Text style={{ width: 58, fontSize: 12, color: t.muted }}>{fmtN(r.price)}</Text>}
+                            {showMoney && <Text style={{ width: 58, fontSize: 12, color: t.muted }}>{fmtN(r.price ?? 0)}</Text>}
                             <Text style={{ width: 40, fontSize: 12, color: t.muted }}>×{mqText(r.qty)}</Text>
-                            {showMoney && <Text style={{ width: 70, fontSize: 12, fontWeight: '700', color: t.text, textAlign: 'right' }}>{fmtN((r.qty ?? 0) * r.price)}</Text>}
+                            {showMoney && <Text style={{ width: 70, fontSize: 12, fontWeight: '700', color: t.text, textAlign: 'right' }}>{fmtN((r.qty ?? 0) * (r.price ?? 0))}</Text>}
                           </View>
                         ))}
                       </View>

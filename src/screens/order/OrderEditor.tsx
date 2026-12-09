@@ -6,6 +6,7 @@ import { fmtSom } from '../../lib/format';
 import { receiptFileName, receiptHtml } from '../../lib/receipt';
 import { supabase } from '../../lib/supabase';
 import { autoDownloadAfterSave, downloadReceipt, makeReceiptImage, type ReceiptImage } from '../../lib/receiptImage';
+
 import { shareTrackLink } from '../../lib/track';
 import { clearDraft, loadMacros, loadUsage, saveDraftToServer, useDraft, type Macro, type SaveResult } from '../../lib/order/draft';
 import { findOrder, orderNumber } from '../../lib/orders';
@@ -20,6 +21,10 @@ import { useTheme } from '../../ui/ThemeContext';
 import { StepClient } from './StepClient';
 import { StepServices } from './StepServices';
 import { StepSummary } from './StepSummary';
+
+/** iPhone/iPad brauzeri yoki PWA: chek ulashish oynasi orqali galereyaga saqlanadi */
+const iosWeb = Platform.OS === 'web' && typeof navigator !== 'undefined'
+  && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 const TITLES = { 1: 'Yangi buyurtma', 2: 'Mahsulot va xizmatlar', 3: 'Hisobni tekshirish' } as const;
 
@@ -166,12 +171,12 @@ export function OrderEditor({ access, initial, onExit }: { access: Access; initi
               const r = await shareTrackLink(saved.id, saved.name, saved.code);
               if (r === 'copied') snack('Xabar nusxalandi — Telegram’ga qo‘ying');
             }} />
-            <Button kind="soft" label={Platform.OS === 'web' ? 'Yuklab olish' : 'Galereyaga saqlash'} icon="download" style={{ flex: 1 }}
+            <Button kind="soft" label={Platform.OS === 'web' && !iosWeb ? 'Yuklab olish' : 'Galereyaga saqlash'} icon="download" style={{ flex: 1 }}
               onPress={async () => { const ok = await downloadReceipt(receipt); if (Platform.OS !== 'web') snack(ok ? 'Galereyaga saqlandi' : 'Galereyaga ruxsat berilmadi'); }} />
           </View>
         )}
         <Text style={{ fontSize: 12, color: t.muted, textAlign: 'center', lineHeight: 18 }}>
-          {Platform.OS === 'web' ? 'iPhone’da “Ulashish” → “Rasmni saqlash” orqali chek galereyaga tushadi.' : 'Chek PDF fayl sifatida ulashiladi: Telegram, galereya yoki fayllarga.'}
+          {Platform.OS === 'web' ? (iosWeb ? '“Galereyaga saqlash” → ochilgan oynada “Rasmni saqlash” (Save Image) — chek galereyaga tushadi.' : 'Chek rasm fayli bo‘lib yuklab olinadi.') : 'Chek PDF fayl sifatida ulashiladi: Telegram, galereya yoki fayllarga.'}
         </Text>
         <Button kind="soft" label="Bosh sahifa" onPress={onExit} />
         <Button kind="soft" label="Yangi buyurtma" icon="plus" onPress={() => { setSaved(null); setReceipt(null); setDraft(() => emptyDraft()); }} />
