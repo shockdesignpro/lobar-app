@@ -23,16 +23,33 @@ export function StaffTab({ access }: { access: Access }) {
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
+  const [archived, setArchived] = useState<Staff[]>([]);
+  const [archOpen, setArchOpen] = useState(false);
+  const [restoring, setRestoring] = useState<string | null>(null);
+  const admin = isAdmin(access);
 
   const load = useCallback(async () => {
-    const [s, r] = await Promise.all([
-      supabase.from('staff').select('id, login, full_name, role_id, is_active, locked_until, deleted_at, avatar_path').is('deleted_at', null).order('created_at'),
+    const cols = 'id, login, full_name, role_id, is_active, locked_until, deleted_at, avatar_path';
+    const [s, r, a] = await Promise.all([
+      supabase.from('staff').select(cols).is('deleted_at', null).order('created_at'),
       supabase.from('roles').select('id, name, level').order('level', { ascending: false }),
+      // Arxivni faqat Admin ko'radi va tiklaydi
+      admin ? supabase.from('staff').select(cols).not('deleted_at', 'is', null).order('deleted_at', { ascending: false }) : Promise.resolve({ data: [] }),
     ]);
     if (s.error) setMsg({ tone: 'error', text: s.error.message });
     setStaff((s.data as Staff[]) ?? []);
     setRoles((r.data as Role[]) ?? []);
-  }, []);
+    setArchived(((a as { data: unknown }).data as Staff[]) ?? []);
+  }, [admin]);
+
+  const restore = async (x: Staff) => {
+    setRestoring(x.id); setMsg(null);
+    const { error } = await supabase.from('staff')
+      .update({ deleted_at: null, is_active: true, failed_attempts: 0, locked_until: null }).eq('id', x.id);
+    setRestoring(null);
+    setMsg(error ? { tone: 'error', text: error.message } : { tone: 'ok', text: `${x.full_name} arxivdan qaytarildi. Eski login va kodi bilan kira oladi.` });
+    if (!error) load();
+  };
 
   useEffect(() => {
     load();
@@ -69,6 +86,38 @@ export function StaffTab({ access }: { access: Access }) {
         ? <AddStaff roles={manageableRoles} onDone={(m) => { setAdding(false); setMsg(m); load(); }} onCancel={() => setAdding(false)} />
         : <Button kind="soft" icon="plus" label="Xodim qo‘shish" onPress={() => { setAdding(true); setMsg(null); }} />}
 
+      {admin && archived.length > 0 && (
+        <Card padded={false} highlighted={archOpen}>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: archOpen }} onPress={() => setArchOpen(!archOpen)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12 }}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.greyLight, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="box" size={18} color={t.grey} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: t.text }}>Arxiv</Text>
+              <Text style={{ fontSize: 11, color: t.muted }}>{archived.length} ta xodim · tiklash mumkin</Text>
+            </View>
+            <View style={{ transform: [{ rotate: archOpen ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={t.muted} /></View>
+          </Pressable>
+          {archOpen && archived.map((x) => (
+            <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: t.divider, opacity: restoring === x.id ? 0.5 : 1 }}>
+              <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: t.greyLight, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: t.grey, fontSize: 13, fontWeight: '800' }}>{initials(x.full_name)}</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontSize: 13, fontWeight: '600', color: t.text }} numberOfLines={1}>{x.full_name}</Text>
+                <Text style={{ fontSize: 11, color: t.muted }} numberOfLines={1}>{x.login} · {roleName(x.role_id)} · {shortDate(x.deleted_at)}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${x.full_name} — tiklash`} disabled={!!restoring} onPress={() => restore(x)}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, height: 34, borderRadius: 10, borderWidth: 1, borderColor: t.teal, backgroundColor: t.tealLight, opacity: pressed ? 0.8 : 1 })}>
+                <Icon name="undo" size={15} color={t.teal} />
+                <Text style={{ fontSize: 12, fontWeight: '700', color: t.teal }}>Tiklash</Text>
+              </Pressable>
+            </View>
+          ))}
+        </Card>
+      )}
+
       <Note>
         {isAdmin(access)
           ? 'Admin hisobini hech kim o‘chira yoki bloklay olmaydi; tizimda doim kamida bitta Admin qoladi.'
@@ -77,6 +126,12 @@ export function StaffTab({ access }: { access: Access }) {
       <Text style={{ height: 1, color: t.bg }} />
     </View>
   );
+}
+
+function shortDate(iso: string | null) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 }
 
 function initials(name: string) {
