@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "uz.darcha.app"
+      "bundleIdentifier": "uz.lobarparda.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +16,7 @@
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "uz.darcha.app",
+      "package": "uz.lobarparda.app",
       "versionCode": 2,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_AUDIO",
@@ -32,7 +32,7 @@
       "themeColor": "#1f3a5f",
       "backgroundColor": "#f3f5f8"
     },
-    "scheme": "darcha",
+    "scheme": "lobarparda",
     "plugins": [
       [
         "expo-splash-screen",

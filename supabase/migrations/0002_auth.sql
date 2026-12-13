@@ -106,7 +106,7 @@ begin
   update public.staff set failed_attempts = 0, locked_until = null where id = s.id;
   insert into public.audit_log (staff_id, table_name, row_id, action) values (s.id, 'staff', s.id::text, 'LOGIN');
   return jsonb_build_object('ok', true, 'staff_id', s.id, 'auth_user_id', s.auth_user_id,
-                            'email', s.id::text || '@staff.darcha.uz', 'secret', v_secret);
+                            'email', s.id::text || '@staff.lobarparda.uz', 'secret', v_secret);
 end $$;
 
 create or replace function public.staff_link_auth(p_staff uuid, p_auth_user uuid) returns void
