@@ -11,27 +11,27 @@ set EAS_NO_VCS=1
 set EAS_PROJECT_ROOT=%cd%
 
 rem Expo hisobiga kirilmagan bo'lsa — brauzer orqali kirish (pochtaga kelgan kod bilan, parolsiz)
-call npx.cmd eas-cli@latest whoami >nul 2>&1
+call npx.cmd --yes eas-cli@latest whoami >nul 2>&1
 if errorlevel 1 (
   echo.
   echo [0/3] Expo hisobiga kirish: brauzer ochiladi, odatdagidek pochtadagi kod bilan kiring...
-  call npx.cmd eas-cli@latest login --browser
+  call npx.cmd --yes eas-cli@latest login --browser
   if errorlevel 1 goto xato
 )
 
 echo.
 echo [1/3] Brauzer versiyasi yig'ilmoqda...
-call npx.cmd expo export -p web
+call npx.cmd --yes expo export -p web
 if errorlevel 1 goto xato
 
 echo.
 echo [2/3] Brauzer versiyasi internetga joylanmoqda...
-call npx.cmd eas-cli@latest deploy --prod
+call npx.cmd --yes eas-cli@latest deploy --prod
 if errorlevel 1 goto xato
 
 echo.
 echo [3/3] Android ilovalarga yangilanish yuborilmoqda...
-call npx.cmd eas-cli@latest update --channel preview --environment preview --message "Yangilanish %date% %time:~0,5%" --non-interactive
+call npx.cmd --yes eas-cli@latest update --channel preview --environment preview --message "Yangilanish %date% %time:~0,5%" --non-interactive
 if errorlevel 1 goto xato
 
 echo.
