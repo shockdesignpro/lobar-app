@@ -57,22 +57,22 @@ export function startNetworkWatch() {
 let scope = 'anon';
 export function setCacheScope(staffId: string) { scope = staffId; void loadOutbox(); }
 export async function cacheGet<T>(name: string): Promise<T | null> {
-  try { const raw = await AsyncStorage.getItem(`lobar.c.${scope}.${name}`); return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
+  try { const raw = await AsyncStorage.getItem(`darcha.c.${scope}.${name}`); return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
 }
 export async function cacheSet(name: string, value: unknown) {
-  try { await AsyncStorage.setItem(`lobar.c.${scope}.${name}`, JSON.stringify(value)); } catch { /* joy tugagan bo'lishi mumkin */ }
+  try { await AsyncStorage.setItem(`darcha.c.${scope}.${name}`, JSON.stringify(value)); } catch { /* joy tugagan bo'lishi mumkin */ }
 }
 /** Chiqishda: shu foydalanuvchining telefondagi nusxalari o'chiriladi. */
 export async function clearUserData() {
   try {
     const keys = await AsyncStorage.getAllKeys();
-    await AsyncStorage.multiRemove(keys.filter((k) => k.startsWith('lobar.c.') || k.startsWith('lobar.outbox.') || k === LOCAL_KEY || k === ACCESS_KEY));
+    await AsyncStorage.multiRemove(keys.filter((k) => k.startsWith('darcha.c.') || k.startsWith('darcha.outbox.') || k === LOCAL_KEY || k === ACCESS_KEY));
   } catch { /* ignore */ }
   outbox = []; loadedScope = ''; emitBox();
 }
 
 // Ruxsatlar nusxasi (internetsiz ochilganda kim ekanini bilish uchun)
-const ACCESS_KEY = 'lobar.access';
+const ACCESS_KEY = 'darcha.access';
 export async function saveAccessCopy(a: unknown) { try { await AsyncStorage.setItem(ACCESS_KEY, JSON.stringify(a)); } catch { /* ignore */ } }
 export async function readAccessCopy<T>(): Promise<T | null> {
   try { const raw = await AsyncStorage.getItem(ACCESS_KEY); return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
@@ -99,12 +99,12 @@ const doneListeners = new Set<() => void>();
 async function loadOutbox() {
   if (loadedScope === scope) return;
   loadedScope = scope;
-  try { outbox = JSON.parse((await AsyncStorage.getItem(`lobar.outbox.${scope}`)) ?? '[]'); } catch { outbox = []; }
+  try { outbox = JSON.parse((await AsyncStorage.getItem(`darcha.outbox.${scope}`)) ?? '[]'); } catch { outbox = []; }
   emitBox();
   if (outbox.length) void probe();
 }
 async function persistOutbox() {
-  try { await AsyncStorage.setItem(`lobar.outbox.${scope}`, JSON.stringify(outbox)); } catch { /* ignore */ }
+  try { await AsyncStorage.setItem(`darcha.outbox.${scope}`, JSON.stringify(outbox)); } catch { /* ignore */ }
 }
 export const pendingOps = () => outbox;
 export function onSyncFailure(f: (msg: string) => void) { failListeners.add(f); return () => { failListeners.delete(f); }; }
@@ -248,7 +248,7 @@ export function useSync() {
 // ---------------- Internetsiz qulfni ochish ----------------
 // Muvaffaqiyatli kirishda kodning tuzli xeshi shu telefonda saqlanadi (kodning o'zi emas).
 // Internet yo'q paytda qulflangan ilovani faqat o'sha foydalanuvchi o'z kodi bilan ocha oladi.
-const LOCAL_KEY = 'lobar.lk';
+const LOCAL_KEY = 'darcha.lk';
 const ROUNDS = 600;
 async function stretch(salt: string, code: string) {
   let h = `${salt}:${code}`;

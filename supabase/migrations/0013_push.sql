@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0013: telefonlarga bildirishnoma (push)
+-- Darcha — 0013: telefonlarga bildirishnoma (push)
 --  Ilova telefonning push-manzilini (token) shu yerga yozadi. Buyurtmada biror narsa
 --  o'zgarganda baza o'zi Expo orqali (Expo -> Firebase -> telefon) xabar yuboradi.
 --  Xabar tranzaksiya muvaffaqiyatli tugagandan keyingina jo'natiladi (pg_net navbati).
@@ -236,4 +236,4 @@ end $$;
 revoke all on function public.push_unassigned_check() from public, anon, authenticated;
 
 -- 04:00 UTC = 09:00 Toshkent
-select cron.schedule('lobar-unassigned', '0 4 * * *', 'select public.push_unassigned_check()');
+select cron.schedule('darcha-unassigned', '0 4 * * *', 'select public.push_unassigned_check()');

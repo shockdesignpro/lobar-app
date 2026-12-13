@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0019: qisqa kuzatish havolasi
+-- Darcha — 0019: qisqa kuzatish havolasi
 --  Har bir buyurtmaga 8 belgili tasodifiy kod: https://parda.expo.app/?t=Ab3dEf9K
 --  (eski uzun havolalar va chekdagi QR-kodlar ham ishlayveradi)
 -- ============================================================

@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0018: "Tugallanmagan" buyurtma
+-- Darcha — 0018: "Tugallanmagan" buyurtma
 --  Mijoz ma'lumotini oldindan saqlab qo'yish (mahsulotlarsiz). Buyurtmalar ro'yxatida qizil
 --  "Tugallanmagan" bo'lib turadi; keyin tahrirlab, mahsulot qo'shib to'liq saqlanadi.
 -- ============================================================

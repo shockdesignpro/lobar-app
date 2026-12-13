@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 rem ============================================================
-rem  Lobar Parda: o'zgarishlarni hammaga yetkazish
+rem  Darcha: o'zgarishlarni hammaga yetkazish
 rem  1) brauzer versiyasini yig'adi  2) internetga joylaydi
 rem  3) Android ilovalarga havo orqali yangilanish yuboradi
 rem  Ishlatish: shu faylni ikki marta bosing.

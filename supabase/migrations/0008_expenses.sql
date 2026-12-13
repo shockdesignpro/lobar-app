@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0008: xarajatlar va sof foyda
+-- Darcha — 0008: xarajatlar va sof foyda
 --  * Xarajat turlari: tayyor 5 ta + Admin/Direktor o'zi qo'shadi.
 --  * Xarajat ixtiyoriy ravishda buyurtmaga bog'lanadi (masalan, shu mijoz uchun olingan mato).
 --  * Sof foyda (kassa bo'yicha) = davrda mijozlardan olingan to'lovlar

@@ -1,4 +1,4 @@
-// Lobar Parda — staff-login
+// Darcha — staff-login
 // Login + shaxsiy kodni tekshiradi va Supabase sessiyasini qaytaradi.
 // Supabase'da "Verify JWT" (Enforce JWT verification) O'CHIQ bo'lishi kerak:
 // bu funksiya hali kirmagan foydalanuvchi tomonidan chaqiriladi.

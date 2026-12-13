@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0001: asosiy sxema, rollar, ruxsatlar va RLS
+-- Darcha — 0001: asosiy sxema, rollar, ruxsatlar va RLS
 -- Supabase SQL Editor'da bir marta ishga tushiriladi.
 -- Ierarxiya: Admin (100) > Direktor (50) > Tikuvchi / Usta (10)
 -- ============================================================
@@ -75,7 +75,7 @@ create table public.app_settings (
 -- ------------------------------------------------------------
 create table public.products (
   id          uuid primary key default gen_random_uuid(),
-  legacy_id   int unique,                     -- eski Lobar-katalog.csv dagi ID
+  legacy_id   int unique,                     -- eski katalog CSV dagi ID
   name        text not null,
   section     text not null check (section in ('mahsulot','tikish','ustanovka')),
   price       numeric(14,2) not null default 0 check (price >= 0),
@@ -645,7 +645,7 @@ insert into public.app_settings (key, value) values
   ('login_max_attempts','5'::jsonb),
   ('login_lock_minutes','15'::jsonb);
 
--- Katalog: eski Lobar-katalog.csv (31 ta mahsulot)
+-- Katalog: eski katalog CSV (31 ta mahsulot)
 insert into public.products (legacy_id, name, section, price, unit, sort_order) values
   (1,'Baget','mahsulot',35000,'m',1),
   (2,'Bir balo','mahsulot',250,'dona',2),

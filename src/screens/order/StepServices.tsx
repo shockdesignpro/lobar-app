@@ -71,7 +71,7 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
   return (
     <>
       {/* Xona tanlash */}
-      <View style={{ backgroundColor: t.tealDark === '#095c47' ? '#0b6a52' : t.tealMid, borderRadius: 15, padding: 14, gap: 10 }}>
+      <View style={{ backgroundColor: t.tealDark === '#162b47' ? '#1c3456' : t.tealMid, borderRadius: 15, padding: 14, gap: 10 }}>
         <Text style={{ color: '#ffffff', fontSize: 13, fontWeight: '700' }}>Xona xarajatlari</Text>
         <Select variant="light" accessibilityLabel="Xona" value={target.roomId ?? '__general'}
           options={roomOptions.map((o) => ({ key: o.id ?? '__general', label: o.label }))}
@@ -86,7 +86,7 @@ export function StepServices({ draft, setDraft, catalog, target, setTarget, macr
               return (
                 <Pressable key={tb.id ?? 'general'} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTarget(target.roomId, tb.id)}
                   style={{ minHeight: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, borderColor: on ? '#ffffff' : 'rgba(255,255,255,0.55)', backgroundColor: on ? '#ffffff' : 'transparent', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: on ? '#0b6a52' : '#ffffff' }}>{tb.label}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: on ? '#1c3456' : '#ffffff' }}>{tb.label}</Text>
                 </Pressable>
               );
             })}

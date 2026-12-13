@@ -1,8 +1,8 @@
-// Lobar Parda — internetsiz ochilish uchun service worker.
+// Darcha — internetsiz ochilish uchun service worker.
 // Sahifa: avval internetdan (yangi versiya), bo'lmasa saqlangan nusxa.
 // Skript, rasm, shrift: saqlangan nusxa (nomida versiya bor, o'zgarmaydi).
 // Server (Supabase) so'rovlariga tegmaydi — ular ilovaning o'zida navbat bilan boshqariladi.
-const CACHE = 'lobar-v1';
+const CACHE = 'darcha-v1';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.json', '/icons/icon-192.png'])).then(() => self.skipWaiting()));
 });

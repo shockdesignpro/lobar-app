@@ -4,7 +4,7 @@ import * as M from '../src/lib/order/model.ts';
 import { readFileSync } from 'node:fs';
 let failed = 0;
 
-const csv = readFileSync(new URL('./fixtures/Lobar-katalog.csv', import.meta.url), 'utf8').replace(/^﻿/, '');
+const csv = readFileSync(new URL('./fixtures/katalog-namuna.csv', import.meta.url), 'utf8').replace(/^﻿/, '');
 const catalog: M.CatalogItem[] = csv.trim().split(/\r?\n/).slice(1).map((l) => {
   const c = l.split(';').map((x) => x.replace(/^"|"$/g, ''));
   return { id: 'p' + c[0], name: c[1], section: c[2] as M.Section, price: Number(c[3]), unit: c[4] };

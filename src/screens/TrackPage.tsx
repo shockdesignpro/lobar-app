@@ -6,11 +6,12 @@ import { fmtN } from '../lib/format';
 import { mqText, openingLabel, type Opening } from '../lib/order/model';
 import { fetchTrack, type TrackData, type TrackItem, type TrackOpening } from '../lib/track';
 import { Icon, type IconName } from '../ui/Icon';
+import { Logo } from '../ui/Logo';
 
 // Mijoz sahifasi doim yorug' rangda (telefon tungi rejimida ham chekdagidek)
 const C = {
-  bg: '#f4f6f5', card: '#ffffff', text: '#1a2420', muted: '#6b8076', border: '#dde8e4', divider: '#edf2f0',
-  teal: '#0d7a5f', tealDark: '#095c47', tealLight: '#e6f5f1', amber: '#e8a020', purple: '#6b5fe0', red: '#d94040', redLight: '#fdeaea',
+  bg: '#f3f5f8', card: '#ffffff', text: '#1a2230', muted: '#5f6b7a', border: '#dde3ec', divider: '#edf1f6',
+  teal: '#1f3a5f', tealDark: '#162b47', tealLight: '#e8eef6', amber: '#b8891a', purple: '#6b5fe0', red: '#d94040', redLight: '#fdeaea',
 };
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 const longDate = (iso: string | null) => {
@@ -43,13 +44,14 @@ export function TrackPage({ token }: { token: string }) {
     return () => clearInterval(id);
   }, [load]);
 
-  useEffect(() => { if (typeof document !== 'undefined') document.title = 'Buyurtma holati — Lobar pardalar uyi'; }, []);
+  useEffect(() => { if (typeof document !== 'undefined') document.title = 'Buyurtma holati — Darcha'; }, []);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
       <View style={{ alignItems: 'center', paddingVertical: 8, gap: 2 }}>
-        <Text style={{ fontSize: 24, fontWeight: '800', color: C.teal }}>Lobar</Text>
-        <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1.5, color: C.muted }}>PARDALAR UYI</Text>
+        <Logo size={48} />
+        <Text style={{ marginTop: 6, fontSize: 24, fontWeight: '800', color: C.teal }}>Darcha</Text>
+        <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1.5, color: C.muted }}>PARDA SALONI</Text>
       </View>
 
       {data === undefined && !err ? (

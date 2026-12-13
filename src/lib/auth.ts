@@ -18,8 +18,8 @@ export type Access = {
   settings: Record<string, unknown>;
 };
 
-const LAST_LOGIN = 'lobar.lastLogin';
-const LAST_ACTIVE = 'lobar.lastActive';
+const LAST_LOGIN = 'darcha.lastLogin';
+const LAST_ACTIVE = 'darcha.lastActive';
 
 export const can = (a: Access | null, action: string) => !!a && (a.level >= 100 || !!a.perms[action]?.allowed);
 export const isAdmin = (a: Access | null) => !!a && a.level >= 100;
@@ -30,7 +30,7 @@ export const autoLockMinutes = (a: Access | null) => {
 
 // ---- Avtomatik qulflash: har bir xodim o'zi tanlaydi (shu qurilmada) ----
 // 1–10 daqiqa yoki 0 — qulflanmasin. Tanlanmagan bo'lsa — Admin belgilagan standart vaqt.
-const LOCK_PREF = (staffId: string) => `lobar.autolock.${staffId}`;
+const LOCK_PREF = (staffId: string) => `darcha.autolock.${staffId}`;
 const lockListeners = new Set<() => void>();
 export async function getLockPref(staffId: string): Promise<number | null> {
   try {

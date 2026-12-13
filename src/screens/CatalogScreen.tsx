@@ -43,7 +43,7 @@ export function CatalogScreen({ access }: { access: Access }) {
   const doExport = () => {
     if (Platform.OS !== 'web' || !items) return;
     const url = URL.createObjectURL(new Blob([catalogCSV(items)], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'Lobar-katalog.csv'; a.click();
+    const a = document.createElement('a'); a.href = url; a.download = 'Darcha-katalog.csv'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
   const doImport = () => {

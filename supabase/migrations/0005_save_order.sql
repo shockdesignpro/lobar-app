@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0005: buyurtmani bitta tranzaksiyada saqlash
+-- Darcha — 0005: buyurtmani bitta tranzaksiyada saqlash
 -- Mijoz, buyurtma, xonalar, deraza/eshiklar va xarajat qatorlari birga yoziladi:
 -- yoki hammasi saqlanadi, yoki hech biri (yarim buyurtma qolmaydi).
 -- Funksiya chaqiruvchi huquqlari bilan ishlaydi, ya'ni RLS ruxsatlari to'liq amal qiladi.

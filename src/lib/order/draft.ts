@@ -7,8 +7,8 @@ import type { OrderListItem } from '../orders';
 import { supabase } from '../supabase';
 import { emptyDraft, isDraftEmpty, totals, type CatalogItem, type Draft } from './model';
 
-const KEY = 'lobar.draft';
-const USAGE = 'lobar.usage';
+const KEY = 'darcha.draft';
+const USAGE = 'darcha.usage';
 export const newId = () => randomUUID();
 
 export async function loadDraft(): Promise<Draft | null> {

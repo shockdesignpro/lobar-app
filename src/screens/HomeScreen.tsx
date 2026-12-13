@@ -166,7 +166,7 @@ function BigCard({ label, pill, value, unit, caption, onPress }: { label: string
   const { t } = useTheme();
   return (
     <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress}
-      style={({ pressed }) => ({ borderRadius: 18, backgroundColor: t.tealDark === '#095c47' ? '#0b6a52' : t.tealMid, padding: 20, overflow: 'hidden', opacity: pressed ? 0.92 : 1 })}>
+      style={({ pressed }) => ({ borderRadius: 18, backgroundColor: t.tealDark === '#162b47' ? '#1c3456' : t.tealMid, padding: 20, overflow: 'hidden', opacity: pressed ? 0.92 : 1 })}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <Text style={{ color: '#ffffff', fontSize: 14, flexShrink: 1 }}>{label}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 }}>

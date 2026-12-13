@@ -1,7 +1,7 @@
-# Lobar Parda — yangi ilova
+# Darcha — parda saloni ilovasi
 
 Android, iOS va veb uchun bitta ilova: Expo (React Native) + TypeScript + Supabase.
-Texnik topshiriq: "Lobar Parda — yangi ilova texnik topshirig'i" hujjati.
+Texnik topshiriq: loyihaning texnik topshirig'i hujjati.
 
 ## 1. Baza (Supabase → SQL Editor → New query → Run)
 
@@ -40,7 +40,7 @@ Bu buyruq faqat tizimda hali Admin bo'lmasa ishlaydi. Kodni hech kimga yubormang
 
 ## 4. Kompyuterda ishga tushirish
 
-`F:\lobar-app` papkasida terminal:
+loyiha papkasida terminal:
 
 ```
 npm.cmd install

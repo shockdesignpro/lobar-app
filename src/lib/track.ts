@@ -25,7 +25,7 @@ export function trackMessage(clientName: string | null | undefined, url: string)
   const name = (clientName ?? '').trim().split(/\s+/)[0] ?? '';
   return `Assalomu alaykum${name ? `, **${name}**` : ''}!\n\n`
     + `Buyurtmangiz holatini shu havola orqali kuzatishingiz mumkin:\n${url}\n\n`
-    + '**“Lobar” pardalar uyi bilan uyingizga fayz olib kiring.**';
+    + '**Uyingizga fayz olib kiring!**';
 }
 
 /** Mijozga havolani Telegram orqali yuborish: Telegram ochiladi, kimga yuborishni tanlaysiz.

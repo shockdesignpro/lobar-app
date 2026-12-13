@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0004: kodda harflar ham bo'lishi mumkin
+-- Darcha — 0004: kodda harflar ham bo'lishi mumkin
 -- Kod: bo'sh joysiz, Admin 8+, Direktor 6+, Tikuvchi va Usta 4+ belgi, ko'pi bilan 32.
 -- ============================================================
 create or replace function public.assert_valid_code(p_role text, p_code text) returns void

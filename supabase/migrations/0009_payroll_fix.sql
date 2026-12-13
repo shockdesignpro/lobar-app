@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0009: ish haqi hisobini tuzatish
+-- Darcha — 0009: ish haqi hisobini tuzatish
 --  1) Stavka 0 (hali kiritilmagan) bo'lgan paytda bajarilgan ishlar 0 bilan "muhrlanib" qolardi.
 --     Endi 0 — "muhrlanmagan" hisoblanadi: katalogda stavka kiritilishi bilan shu ishlar
 --     avtomatik qayta hisoblanadi. Haqiqiy (0 dan katta) stavka avvalgidek muhrlanadi.

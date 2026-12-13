@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0007: ishchilar ish haqi (ishbay)
+-- Darcha — 0007: ishchilar ish haqi (ishbay)
 --  * Katalogdagi har bir tikish va o'rnatish xizmatiga "ishchi stavkasi" (1 birlik uchun, masalan 1 m).
 --  * Ish haqi bosqich belgilanganda hisobga tushadi:
 --      tikish   — "Dazmolandi" (tikishning oxirgi bosqichi) belgilanganda,

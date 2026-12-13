@@ -91,7 +91,7 @@ export const archiveProduct = (id: string) =>
 export const restoreProduct = (id: string) =>
   supabase.from('products').update({ deleted_at: null }).eq('id', id);
 
-// ---- CSV (eski Lobar-katalog.csv formati bilan mos: "ID";"Nomi";"Bolim";"Narx";"Birlik") ----
+// ---- CSV (eski katalog CSV formati bilan mos: "ID";"Nomi";"Bolim";"Narx";"Birlik") ----
 export function catalogCSV(items: Product[]) {
   const cell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+@-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = [['ID', 'Nomi', 'Bolim', 'Narx', 'Birlik'], ...items.slice().sort(byName).map((p) => [p.legacy_id ?? '', p.name, p.section, p.price, p.unit])];

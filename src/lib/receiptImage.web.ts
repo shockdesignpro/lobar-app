@@ -12,11 +12,11 @@ export const isIOS = () =>
 export async function makeReceiptImage(innerHtml: string, fileName: string): Promise<ReceiptImage> {
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1;';
-  host.innerHTML = `<style>${RECEIPT_CSS}</style><div class="lobar-rcpt">${innerHtml}</div>`;
+  host.innerHTML = `<style>${RECEIPT_CSS}</style><div class="darcha-rcpt">${innerHtml}</div>`;
   document.body.appendChild(host);
   try {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const el = host.querySelector('.lobar-rcpt') as HTMLElement;
+    const el = host.querySelector('.darcha-rcpt') as HTMLElement;
     const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false });
     const blob: Blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Rasm yaratilmadi'))), 'image/jpeg', 0.95));
     return { uri: canvas.toDataURL('image/jpeg', 0.95), blob, fileName, width: canvas.width, height: canvas.height };

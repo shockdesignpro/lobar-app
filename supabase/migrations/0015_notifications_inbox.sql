@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0015: bildirishnomalar saqlanadi
+-- Darcha — 0015: bildirishnomalar saqlanadi
 --  Har bir xabar endi bazaga ham yoziladi. Xodim o'sha paytda ilovaga kirmagan bo'lsa
 --  (telefon manzili yo'q), xabar yo'qolmaydi: keyingi kirishda telefoniga birdaniga keladi
 --  va burger menyudagi "Bildirishnomalar" bo'limida ko'rinadi.
@@ -96,7 +96,7 @@ language sql security definer set search_path = public as $$
   delete from public.notifications where created_at < now() - interval '60 days';
 $$;
 revoke all on function public.push_unassigned_check_cleanup() from public, anon, authenticated;
-select cron.schedule('lobar-notifications-cleanup', '30 4 * * *', 'select public.push_unassigned_check_cleanup()');
+select cron.schedule('darcha-notifications-cleanup', '30 4 * * *', 'select public.push_unassigned_check_cleanup()');
 
 -- Yangi xabar kelganda qo'ng'iroqcha ustidagi son darhol yangilanadi
 do $$ begin

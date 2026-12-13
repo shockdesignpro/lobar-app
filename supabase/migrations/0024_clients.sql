@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0024: Mijozlar bazasi
+-- Darcha — 0024: Mijozlar bazasi
 --  * Mijozga izoh (masalan: "2-qavat, lift yo'q").
 --  * Mijozni tahrirlash (ism, telefon, manzil, izoh): mijoz yozuvi va uning
 --    hamma buyurtmalaridagi ism/telefon/manzil nusxasi birga yangilanadi.

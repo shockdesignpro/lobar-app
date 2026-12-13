@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0017: mijoz uchun buyurtma kuzatish sahifasi
+-- Darcha — 0017: mijoz uchun buyurtma kuzatish sahifasi
 --  Havola: https://parda.expo.app/?t=<kod>. Kod — buyurtma id'sining qisqa yozuvi (22 belgi,
 --  tasodifiy, taxmin qilib bo'lmaydi). Kirish/parol shart emas; faqat shu buyurtma ko'rinadi.
 --  Ichki ma'lumotlar (ish haqi, xarajat, foyda, xodimlar, mijoz telefoni/manzili) qaytarilmaydi.

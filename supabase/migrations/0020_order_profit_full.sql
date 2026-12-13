@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0020: buyurtma foydasi to'liq hisoblanadi
+-- Darcha — 0020: buyurtma foydasi to'liq hisoblanadi
 --  Foyda = buyurtma summasi − "Xarajatlar" bo'limidagi mahsulotlar − bog'langan xarajatlar
 --          − ishchilar ish haqi (tikish va o'rnatish stavkalari bo'yicha; ish hali bajarilmagan bo'lsa ham)
 -- ============================================================

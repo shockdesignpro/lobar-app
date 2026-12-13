@@ -23,7 +23,7 @@ export function StepSummary({ draft }: { draft: Draft }) {
 
   return (
     <>
-      <LinearGradient colors={mode === 'dark' ? ['#19372c', '#254c3d'] : ['#095c47', '#1a9e7a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      <LinearGradient colors={mode === 'dark' ? ['#18283d', '#26405f'] : ['#162b47', '#2f5685']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
         style={{ borderRadius: 15, padding: 16 }}>
         {line('Xarajatlar jami', tot.mahsulot, 'box')}
         <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.5)', marginVertical: 4 }} />

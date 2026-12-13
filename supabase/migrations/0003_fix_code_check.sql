@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0003: set_staff_code tekshiruvini kuchaytirish
+-- Darcha — 0003: set_staff_code tekshiruvini kuchaytirish
 -- Xodim hisobiga bog'lanmagan foydalanuvchi boshqa xodimning kodini
 -- almashtira olmasligi uchun (NULL taqqoslash tuzatildi).
 -- ============================================================

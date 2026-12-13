@@ -36,7 +36,7 @@ export const NO_SAVE = {
 };
 
 export function Screen({
-  title, caption = 'PARDALAR UYI', onBack, children, tab, onTab, right, dock, scrollRef, onMenu,
+  title, caption = 'PARDA SALONI', onBack, children, tab, onTab, right, dock, scrollRef, onMenu,
 }: {
   title: string; caption?: string; onBack?: () => void; children: ReactNode; tab?: Tab; onTab?: (t: Tab) => void; right?: ReactNode;
   /** O'ng burchakdagi burger tugmasi — "Sozlamalar" menyusini ochadi */
@@ -322,7 +322,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
             </Pressable>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text accessibilityRole="header" style={s.topTitle} numberOfLines={1}>{title}</Text>
-              <Text style={s.brand}>PARDALAR UYI</Text>
+              <Text style={s.brand}>PARDA SALONI</Text>
             </View>
           </View>
           <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>

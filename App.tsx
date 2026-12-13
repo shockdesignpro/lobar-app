@@ -29,6 +29,7 @@ import { ProfileSheet } from './src/screens/ProfileSheet';
 import { TrashScreen } from './src/screens/TrashScreen';
 import { TrackPage } from './src/screens/TrackPage';
 import { trackTokenFromUrl } from './src/lib/track';
+import { migrateStorageKeys } from './src/lib/storageMigrate';
 import { InboxScreen } from './src/screens/InboxScreen';
 import { BellContext, Loading, Screen, TabsContext, type Tab } from './src/ui/components';
 import { useUnread } from './src/lib/inbox';
@@ -38,7 +39,11 @@ import { ThemeProvider, useTheme } from './src/ui/ThemeContext';
 export default function App() {
   // Mijoz kuzatish havolasi (?t=...) — kirishsiz alohida sahifa
   const [track] = useState(() => (Platform.OS === 'web' ? trackTokenFromUrl() : null));
+  // Telefondagi eski kalitlar yangi nomga ko'chirilgach ilova ochiladi
+  const [ready, setReady] = useState(false);
+  useEffect(() => { if (!track) migrateStorageKeys().finally(() => setReady(true)); }, [track]);
   if (track) return <SafeAreaProvider><TrackPage token={track} /></SafeAreaProvider>;
+  if (!ready) return null;
   return (
     <SafeAreaProvider>
       <ThemeProvider>
@@ -304,7 +309,7 @@ function Root() {
           <AdminScreen access={access} />
         </Screen>
       ) : (
-        <Screen title={route.name === 'soon' ? soonTitles[route.tab] : 'Lobar'} tab={tab} onTab={goTab} onMenu={() => setMenuOpen(true)}
+        <Screen title={route.name === 'soon' ? soonTitles[route.tab] : 'Darcha'} tab={tab} onTab={goTab} onMenu={() => setMenuOpen(true)}
           onBack={route.name === 'soon' ? () => (route.tab === 'orders' && orderFocus ? closeOrder() : setRoute({ name: 'home' })) : undefined}>
           {route.name === 'home'
             ? <HomeScreen access={access} onNewOrder={(d) => setRoute({ name: 'order', draft: d })}

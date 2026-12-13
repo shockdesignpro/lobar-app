@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0026: Deraza/eshikning "Ichi" o'lchami
+-- Darcha — 0026: Deraza/eshikning "Ichi" o'lchami
 --  * Bo'yi va Eni yonida ixtiyoriy "Ichi" (metrda). Hisob-kitobga ta'sir qilmaydi,
 --    chekda va buyurtma sahifasida ko'rinadi.
 --  * save_order funksiyasining bazadagi joriy matniga faqat "depth" qo'shiladi

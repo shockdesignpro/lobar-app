@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0006: internetsiz ishlash, andoza rasmlari, eski ma'lumotlarni ko'chirish
+-- Darcha — 0006: internetsiz ishlash, andoza rasmlari, eski ma'lumotlarni ko'chirish
 --  * Buyurtma raqami (id) endi telefonning o'zida yaratiladi: internet yo'qligida
 --    kiritilgan buyurtma, uning to'lovlari va holatlari keyin xuddi shu id bilan yuboriladi.
 --    Bir xil so'rov ikki marta kelsa ham buyurtma ikkilanmaydi.

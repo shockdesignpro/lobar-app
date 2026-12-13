@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0022: Xarid ro'yxati
+-- Darcha — 0022: Xarid ro'yxati
 --  * Faol buyurtmalardagi mahsulotlar (Mahsulotlar bo'limi) o'zi yig'iladi.
 --    Buyurtmada "Razmer olindi"dan keyingi biror bosqich belgilangan bo'lsa
 --    (Sotib olindi, Tikuvchiga berildi ...), u ro'yxatga kirmaydi.

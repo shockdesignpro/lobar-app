@@ -16,7 +16,7 @@ export async function requestPermission(): Promise<boolean> {
   return (await Notification.requestPermission()) === 'granted';
 }
 
-const DAY_KEY = 'lobar.reminders.shown';
+const DAY_KEY = 'darcha.reminders.shown';
 export async function applyReminders(entries: ReminderEntry[]) {
   if (!hasApi() || Notification.permission !== 'granted') return;
   const now = new Date();
@@ -31,8 +31,8 @@ export async function applyReminders(entries: ReminderEntry[]) {
   const parts = [todayCount ? `bugun ${todayCount} ta` : '', tomorrowCount ? `ertaga ${tomorrowCount} ta` : ''].filter(Boolean).join(', ');
   try {
     const reg = await navigator.serviceWorker?.getRegistration?.();
-    const opts = { body: `Topshiriladigan buyurtmalar: ${parts}.`, icon: '/icons/icon-192.png', tag: 'lobar-due' };
-    if (reg) await reg.showNotification('Lobar Parda', opts); else new Notification('Lobar Parda', opts);
+    const opts = { body: `Topshiriladigan buyurtmalar: ${parts}.`, icon: '/icons/icon-192.png', tag: 'darcha-due' };
+    if (reg) await reg.showNotification('Darcha', opts); else new Notification('Darcha', opts);
     localStorage.setItem(DAY_KEY, today);
   } catch { /* ignore */ }
 }
@@ -42,7 +42,7 @@ export function exportCalendar(orders: OrderListItem[], time: string) {
   const blob = new Blob([calendarText(orders, time)], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'Lobar-eslatmalar.ics';
+  a.href = url; a.download = 'Darcha-eslatmalar.ics';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }

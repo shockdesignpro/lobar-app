@@ -34,7 +34,7 @@ export function ReminderSettings({ access }: { access: Access }) {
     if (on && perm !== 'granted') {
       const ok = await requestPermission().catch(() => false);
       setPerm(ok ? 'granted' : 'denied');
-      if (!ok && !web) { snack('Ruxsat berilmadi. Telefon sozlamalari → Lobar Parda → Bildirishnomalar.'); return; }
+      if (!ok && !web) { snack('Ruxsat berilmadi. Telefon sozlamalari → Darcha → Bildirishnomalar.'); return; }
     }
     await update({ ...prefs, enabled: on });
   };
@@ -53,7 +53,7 @@ export function ReminderSettings({ access }: { access: Access }) {
       )}
       {web && on && (
         <Pressable accessibilityRole="button" accessibilityLabel="Taqvimga eksport qilish" hitSlop={6}
-          onPress={() => { exportCalendar(items ?? [], prefs.time); snack('Lobar-eslatmalar.ics yuklandi — ochib, taqvimga qo‘shing'); }}
+          onPress={() => { exportCalendar(items ?? [], prefs.time); snack('Darcha-eslatmalar.ics yuklandi — ochib, taqvimga qo‘shing'); }}
           style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: t.tealLight, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="calendar" color={t.teal} size={17} />
         </Pressable>

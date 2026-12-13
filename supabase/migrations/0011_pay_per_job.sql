@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0011: ish haqini aynan bajarilgan ish uchun to'lash
+-- Darcha — 0011: ish haqini aynan bajarilgan ish uchun to'lash
 --  * To'lov ma'lum buyurtmadagi ishga (buyurtma + tikish/o'rnatish) bog'lanadi.
 --  * Ishning to'lanmagan qismidan ko'p to'lab bo'lmaydi (ikki marta to'lash oldi olinadi).
 --  * Bog'lanmagan to'lov (avans) avvalgidek mumkin.

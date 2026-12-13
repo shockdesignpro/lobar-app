@@ -110,7 +110,7 @@ export function PhotoAnnotator({ src, onClose, onSave }: { src: string; onClose:
             <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
               {PEN_COLORS.map((c) => (
                 <Pressable key={c.key} accessibilityRole="button" accessibilityLabel={`${c.label} rang`} accessibilityState={{ selected: color === c.key }} onPress={() => setColor(c.key)}
-                  style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.key, borderWidth: color === c.key ? 3 : 1, borderColor: color === c.key ? t.teal === '#0d7a5f' ? '#3ddc97' : t.teal : 'rgba(255,255,255,0.4)' }} />
+                  style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.key, borderWidth: color === c.key ? 3 : 1, borderColor: color === c.key ? t.teal === '#1f3a5f' ? '#e9c46a' : t.teal : 'rgba(255,255,255,0.4)' }} />
               ))}
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>

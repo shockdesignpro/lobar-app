@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0010: har bir buyurtma mijoz ismini o'zida saqlaydi
+-- Darcha — 0010: har bir buyurtma mijoz ismini o'zida saqlaydi
 --  Avval bir xil telefon raqamli buyurtmalar bitta mijoz yozuviga bog'lanib, oxirgi kiritilgan
 --  ism hamma buyurtmalarda ko'rinib qolardi. Endi har bir buyurtma ism, telefon va manzilni
 --  kiritilgan holatida saqlaydi (eski ilovadagidek). Mijozlar bazasi alohida qoladi.

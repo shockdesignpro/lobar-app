@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0025: Makros rasmlari
+-- Darcha — 0025: Makros rasmlari
 --  * Har bir makrosga bir nechta rasm (masalan, shu to'plam bilan tikilgan parda namunalari).
 --  * Rasmlar "macro-photos" papkasida: ko'rish hamma uchun ochiq havola orqali,
 --    yuklash va o'chirish — "Katalog va narxlarni o'zgartirish" ruxsati bilan.

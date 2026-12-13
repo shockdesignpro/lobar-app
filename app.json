@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Lobar Parda",
+    "name": "Darcha",
     "slug": "lobar-parda",
     "version": "1.0.0",
     "orientation": "default",
@@ -8,15 +8,15 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "uz.lobarparda.app"
+      "bundleIdentifier": "uz.darcha.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#faefe6",
+        "backgroundColor": "#1f3a5f",
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "uz.lobarparda.app",
+      "package": "uz.darcha.app",
       "versionCode": 2,
       "blockedPermissions": [
         "android.permission.READ_MEDIA_AUDIO",
@@ -27,12 +27,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Lobar Parda",
-      "shortName": "Lobar",
-      "themeColor": "#0d7a5f",
-      "backgroundColor": "#f4f6f5"
+      "name": "Darcha",
+      "shortName": "Darcha",
+      "themeColor": "#1f3a5f",
+      "backgroundColor": "#f3f5f8"
     },
-    "scheme": "lobarparda",
+    "scheme": "darcha",
     "plugins": [
       [
         "expo-splash-screen",
@@ -40,17 +40,17 @@
           "image": "./assets/splash.png",
           "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#faefe6",
+          "backgroundColor": "#f3f5f8",
           "dark": {
             "image": "./assets/splash-dark.png",
-            "backgroundColor": "#161311"
+            "backgroundColor": "#10141a"
           }
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#0d7a5f"
+          "color": "#1f3a5f"
         }
       ],
       [

@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0012: o'z kodini almashtirish eski kodni so'raydi
+-- Darcha — 0012: o'z kodini almashtirish eski kodni so'raydi
 --  * Eski kod noto'g'ri bo'lsa — urinish hisoblanadi (kirishdagidek: 5 marta xato -> 15 daqiqa blok).
 --  * Yangi kod uzunligi lavozimga qarab tekshiriladi (Admin 8, Direktor 6, ishchi 4 belgi).
 --  * Kodning o'zi hech qayerda saqlanmaydi — faqat xeshi.

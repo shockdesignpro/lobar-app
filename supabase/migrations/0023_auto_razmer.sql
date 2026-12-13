@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0023: "Razmer olindi" avtomatik
+-- Darcha — 0023: "Razmer olindi" avtomatik
 --  Buyurtmada biror deraza/eshikning bo'yi va eni kiritilgan bo'lsa
 --  (yangi buyurtma, tahrirlash yoki internetsiz kiritilib keyin yuborilgan),
 --  "Razmer olindi" bosqichi o'zi belgilanadi.

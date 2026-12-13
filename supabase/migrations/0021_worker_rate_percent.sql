@@ -1,5 +1,5 @@
 -- ============================================================
--- Lobar Parda — 0021: ish haqi — birlik uchun summa YOKI foiz
+-- Darcha — 0021: ish haqi — birlik uchun summa YOKI foiz
 --  Katalogda har bir xizmatga: "so'm" (1 m uchun) yoki "%" (xizmat narxidan foiz).
 --  Ishchiga to'lanadigan summa xizmat narxidan oshmaydi.
 --  Bajarilgan ishda stavka avvalgidek muhrlanadi (keyingi o'zgarish eski ishlarga ta'sir qilmaydi).
